@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Làm Chủ Tư Duy – Thay Đổi Vận Mệnh</title>
+<style>
+/* ============ CSS VARIABLES ============ */
+:root {
+  --navy:#0d1b2a;--navy-mid:#1b2e45;--navy-light:#1e3a5f;
+  --blue:#1e5fa0;--blue-light:#2e7dd1;
+  --gold:#f0b429;--gold-light:#f7c94a;--orange:#e8711a;
+  --white:#ffffff;--off-white:#f4f7fb;--gray-light:#e8edf5;--gray:#9eaec4;
+  --text-dark:#0d1b2a;--text-mid:#2d4060;--text-muted:#7a8fa8;
+  --success:#22c55e;--error:#ef4444;--warn:#f59e0b;
+  --card-shadow:0 4px 24px rgba(13,27,42,.10);
+  --card-hover:0 8px 40px rgba(13,27,42,.18);
+  --radius:16px;--radius-sm:10px;
+  --tr:all .28s cubic-bezier(.4,0,.2,1);
+  --font:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+}
+[data-theme="dark"]{
+  --navy:#f4f7fb;--navy-mid:#e0e8f5;--navy-light:#2e7dd1;
+  --blue:#5ba4e6;--blue-light:#8cc4ff;--gold:#f7c94a;--gold-light:#ffe07a;--orange:#f59e0b;
+  --white:#0d1b2a;--off-white:#121e2d;--gray-light:#1a2a3d;--gray:#4a6080;
+  --text-dark:#e8edf5;--text-mid:#b0c4d8;--text-muted:#7a8fa8;
+  --card-shadow:0 4px 24px rgba(0,0,0,.4);--card-hover:0 8px 40px rgba(0,0,0,.55);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--off-white);color:var(--text-dark);min-height:100vh;line-height:1.7;transition:background .3s,color .3s;font-size:15px}
+h1,h2,h3,h4,h5{font-family:var(--font);letter-spacing:-.02em;line-height:1.3;font-weight:700}
+/* ============ LAYOUT ============ */
+.app{display:flex;min-height:100vh}
+.sidebar{width:260px;min-height:100vh;background:linear-gradient(170deg,#0a1628,#0d1b2a 60%,#091526);position:fixed;left:0;top:0;z-index:100;display:flex;flex-direction:column;padding:24px 0 20px;transition:transform .32s cubic-bezier(.4,0,.2,1);box-shadow:4px 0 32px rgba(0,0,0,.22)}
+.sidebar-logo{padding:0 20px 24px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:16px}
+.logo-badge{display:inline-flex;align-items:center;gap:10px;margin-bottom:10px}
+.logo-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--gold),var(--orange));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.15rem}
+.logo-text{font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.sidebar-book{font-size:.78rem;color:rgba(255,255,255,.5);line-height:1.5;font-style:italic}
+.sidebar-nav{flex:1;padding:0 10px;overflow-y:auto}
+.nav-label{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:14px 12px 6px;font-weight:700}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:var(--radius-sm);color:rgba(255,255,255,.6);font-size:.85rem;font-weight:500;cursor:pointer;transition:var(--tr);margin-bottom:2px;border:1px solid transparent;user-select:none}
+.nav-item:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.92)}
+.nav-item.active{background:linear-gradient(90deg,rgba(240,180,41,.18),rgba(240,180,41,.06));color:var(--gold);border-color:rgba(240,180,41,.2)}
+.nav-icon{font-size:1.05rem;width:22px;text-align:center}
+.sidebar-bottom{padding:16px 20px 0;border-top:1px solid rgba(255,255,255,.08);margin-top:8px}
+.prog-wrap{margin-bottom:12px}
+.prog-label{display:flex;justify-content:space-between;font-size:.72rem;color:rgba(255,255,255,.45);margin-bottom:5px}
+.prog-bar{height:5px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--orange));border-radius:99px;transition:width .6s ease}
+.theme-toggle{display:flex;align-items:center;gap:8px;font-size:.76rem;color:rgba(255,255,255,.45);cursor:pointer;padding:6px 0;background:none;border:none;width:100%}
+.tog-sw{width:36px;height:19px;background:rgba(255,255,255,.15);border-radius:99px;position:relative;transition:background .28s}
+.tog-sw::after{content:'';width:13px;height:13px;background:#fff;border-radius:50%;position:absolute;top:3px;left:3px;transition:left .28s}
+.tog-sw.on{background:var(--gold)}.tog-sw.on::after{left:20px}
+.data-btns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.data-btn{font-size:.65rem;padding:4px 8px;border-radius:6px;border:1px solid rgba(255,255,255,.15);background:transparent;color:rgba(255,255,255,.4);cursor:pointer;transition:var(--tr)}
+.data-btn:hover{border-color:rgba(255,255,255,.3);color:rgba(255,255,255,.7)}
+/* MAIN */
+.main{margin-left:260px;flex:1;min-height:100vh;display:flex;flex-direction:column}
+.page{display:none;flex-direction:column;padding:40px 48px 72px;min-height:100vh;animation:fadeUp .35s ease}
+.page.active{display:flex}
+.page-inner{max-width:1140px;width:100%}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.page-hdr{margin-bottom:36px}
+.page-tag{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);font-weight:700;margin-bottom:8px}
+.page-title{font-size:clamp(1.3rem,2.5vw,1.85rem);color:var(--text-dark)}
+.page-desc{font-size:.95rem;color:var(--text-muted);max-width:580px;margin-top:8px;line-height:1.8}
+.page-line{width:52px;height:4px;background:linear-gradient(90deg,var(--gold),var(--orange));border-radius:2px;margin-top:14px}
+/* CARDS */
+.card{background:var(--white);border-radius:var(--radius);box-shadow:var(--card-shadow);padding:24px;transition:var(--tr);border:1px solid var(--gray-light)}
+.card:hover{box-shadow:var(--card-hover);transform:translateY(-2px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:22px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px}
+/* PRINCIPLE CARDS */
+.p-card{background:var(--white);border-radius:var(--radius);box-shadow:var(--card-shadow);border:1px solid var(--gray-light);overflow:hidden;transition:var(--tr);cursor:default}
+.p-card:hover{box-shadow:var(--card-hover);transform:translateY(-2px)}
+.p-hdr{padding:20px 24px 14px;display:flex;align-items:flex-start;gap:16px}
+.p-num{width:42px;height:42px;flex-shrink:0;background:linear-gradient(135deg,var(--blue),var(--navy-light));border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:.95rem;font-weight:800;color:#fff}
+.p-theme{font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);font-weight:700;margin-bottom:4px}
+.p-name{font-size:1rem;font-weight:700;color:var(--text-dark);line-height:1.35}
+.p-body{padding:0 24px 20px}
+.p-summary{font-size:.9rem;color:var(--text-mid);line-height:1.75;margin-bottom:14px}
+.chain{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-bottom:14px}
+.chain-i{font-size:.67rem;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--off-white);color:var(--text-mid);border:1px solid var(--gray-light)}
+.chain-a{color:var(--gold);font-size:.78rem;font-weight:700}
+.p-quote{background:linear-gradient(90deg,rgba(240,180,41,.08),rgba(240,180,41,.02));border-left:3px solid var(--gold);padding:10px 14px;border-radius:0 8px 8px 0;font-style:italic;font-size:.85rem;color:var(--text-mid);margin-bottom:14px}
+.p-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;border-radius:9px;font-family:var(--font);font-size:.84rem;font-weight:700;cursor:pointer;transition:var(--tr);border:2px solid transparent;text-decoration:none}
+.btn-p{background:linear-gradient(135deg,var(--blue),var(--navy-light));color:#fff;box-shadow:0 4px 16px rgba(30,95,160,.3)}
+.btn-p:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(30,95,160,.4)}
+.btn-g{background:linear-gradient(135deg,var(--gold),var(--orange));color:var(--navy);box-shadow:0 4px 16px rgba(240,180,41,.3)}
+.btn-g:hover{transform:translateY(-2px)}
+.btn-o{background:transparent;border-color:var(--blue);color:var(--blue)}
+.btn-o:hover{background:var(--blue);color:#fff}
+.btn-sm{padding:7px 14px;font-size:.78rem;border-radius:8px}
+.done-btn{display:inline-flex;align-items:center;gap:5px;font-size:.73rem;font-weight:700;color:var(--success);cursor:pointer;padding:5px 12px;border-radius:99px;border:1.5px solid currentColor;transition:var(--tr);background:none}
+.done-btn.done{background:var(--success);color:#fff}.done-btn:hover{transform:scale(1.04)}
+/* MODAL */
+.modal{display:none;position:fixed;inset:0;background:rgba(13,27,42,.72);backdrop-filter:blur(6px);z-index:999;align-items:center;justify-content:center;padding:24px}
+.modal.open{display:flex;animation:fadein .25s ease}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.modal-box{background:var(--white);border-radius:20px;width:100%;max-width:680px;max-height:86vh;overflow-y:auto;box-shadow:0 32px 80px rgba(0,0,0,.3);animation:slideup .3s cubic-bezier(.4,0,.2,1)}
+@keyframes slideup{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-hdr{padding:24px 28px 18px;background:linear-gradient(135deg,#0d1b2a,#1e3a5f);border-radius:20px 20px 0 0;color:#fff}
+.modal-close{float:right;background:rgba(255,255,255,.15);border:none;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:.95rem;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.modal-close:hover{background:rgba(255,255,255,.25)}
+.modal-body{padding:24px 28px 32px}
+.m-sec{margin-bottom:20px}
+.m-label{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--orange);font-weight:700;margin-bottom:8px}
+.m-sec p{font-size:.92rem;color:var(--text-mid);line-height:1.8}
+.ref-q{background:var(--off-white);border-radius:var(--radius-sm);padding:14px 18px;font-size:.92rem;color:var(--text-mid);border-left:4px solid var(--blue)}
+/* HOME */
+.hero{background:linear-gradient(135deg,#0d1b2a,#1e3a5f 70%,#1a3a6c);border-radius:22px;padding:48px 52px;color:#fff;margin-bottom:32px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 80% 50%,rgba(240,180,41,.12),transparent 65%)}
+.hero-tag{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.hero-tag::before{content:'';width:22px;height:2px;background:var(--gold)}
+.hero-title{font-size:clamp(1.6rem,3.2vw,2.5rem);font-weight:700;margin-bottom:10px}.hero-title span{color:var(--gold)}
+.hero-sub{font-size:.95rem;color:rgba(255,255,255,.6);max-width:500px;line-height:1.8;margin-bottom:28px}
+.hero-stats{display:flex;gap:36px;flex-wrap:wrap}
+.hero-val{font-size:1.8rem;font-weight:800;color:var(--gold)}
+.hero-lbl{font-size:.72rem;color:rgba(255,255,255,.5);margin-top:2px}
+.hero-badge{position:absolute;top:28px;right:36px;width:90px;height:90px;background:rgba(255,255,255,.05);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid rgba(240,180,41,.3);font-size:2rem}
+.formula{background:var(--white);border-radius:var(--radius);padding:24px 28px;margin-bottom:32px;box-shadow:var(--card-shadow);border:1px solid var(--gray-light)}
+.formula-t{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--orange);font-weight:700;margin-bottom:14px}
+.formula-chain{display:flex;align-items:center;flex-wrap:wrap;gap:0}
+.f-step{text-align:center;padding:12px 20px;background:var(--off-white);border-radius:var(--radius-sm);border:1px solid var(--gray-light)}
+.f-step-icon{font-size:1.3rem;margin-bottom:3px}
+.f-step-name{font-size:.76rem;font-weight:700;color:var(--text-dark);display:block}
+.f-step-vi{font-size:.66rem;color:var(--text-muted);display:block}
+.f-arrow{font-size:1.3rem;color:var(--gold);padding:0 7px;font-weight:700}
+.qnav{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.qnav-c{background:var(--white);border-radius:var(--radius);padding:18px;cursor:pointer;border:1px solid var(--gray-light);box-shadow:var(--card-shadow);transition:var(--tr);display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.qnav-c:hover{transform:translateY(-3px);box-shadow:var(--card-hover)}
+.qnc-icon{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+.qnc-t{font-size:.85rem;font-weight:700;color:var(--text-dark)}.qnc-d{font-size:.7rem;color:var(--text-muted)}
+/* ACTIONS */
+.a-card{background:var(--white);border-radius:var(--radius);border:1px solid var(--gray-light);box-shadow:var(--card-shadow);margin-bottom:18px;overflow:hidden}
+.a-hdr{padding:18px 22px;background:var(--off-white);border-bottom:1px solid var(--gray-light);display:flex;align-items:center;gap:12px;cursor:pointer}
+.a-num{width:34px;height:34px;background:var(--blue);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800;color:#fff;flex-shrink:0}
+.a-body{padding:22px;display:none}.a-body.open{display:block}
+.a-row{margin-bottom:18px}
+.a-row-label{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);font-weight:700;margin-bottom:6px}
+.a-list{list-style:none;padding:0}
+.a-list li{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--gray-light);font-size:.9rem;color:var(--text-mid)}
+.a-list li:last-child{border-bottom:none}
+.a-check{width:20px;height:20px;flex-shrink:0;margin-top:1px;border:2px solid var(--blue);border-radius:5px;cursor:pointer;transition:var(--tr);display:flex;align-items:center;justify-content:center;background:#fff;font-size:.7rem}
+.a-check.checked{background:var(--blue);border-color:var(--blue);color:#fff}
+.ifthen{background:linear-gradient(90deg,rgba(30,95,160,.06),rgba(30,95,160,.02));border-left:4px solid var(--blue);padding:12px 16px;border-radius:0 8px 8px 0;font-size:.9rem;color:var(--text-mid)}
+.avoid-box{background:linear-gradient(90deg,rgba(239,68,68,.07),rgba(239,68,68,.02));border-left:4px solid var(--error);padding:12px 16px;border-radius:0 8px 8px 0;font-size:.9rem;color:var(--text-mid)}
+/* QUIZ */
+.quiz-c{max-width:700px}
+.quiz-prog{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+.quiz-prog-t{font-size:.8rem;color:var(--text-muted);white-space:nowrap}
+.quiz-prog-bar{flex:1;height:6px;background:var(--gray-light);border-radius:99px;overflow:hidden}
+.quiz-prog-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--gold));border-radius:99px;transition:width .5s ease}
+.q-card{background:var(--white);border-radius:var(--radius);padding:28px;box-shadow:var(--card-shadow);border:1px solid var(--gray-light);margin-bottom:18px}
+.q-num{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);font-weight:700;margin-bottom:12px}
+.q-text{font-size:1rem;font-weight:600;color:var(--text-dark);line-height:1.65;margin-bottom:20px}
+.q-opts{display:flex;flex-direction:column;gap:10px}
+.q-opt{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-radius:var(--radius-sm);border:2px solid var(--gray-light);cursor:pointer;transition:var(--tr);background:var(--off-white);font-size:.9rem;color:var(--text-mid)}
+.q-opt:hover:not(.dis){border-color:var(--blue);background:rgba(30,95,160,.04)}
+.q-opt.sel{border-color:var(--blue);background:rgba(30,95,160,.07);color:var(--blue)}
+.q-opt.ok{border-color:var(--success);background:rgba(34,197,94,.08);color:var(--success)}
+.q-opt.no{border-color:var(--error);background:rgba(239,68,68,.07);color:var(--error)}
+.q-opt.dis{cursor:default}
+.opt-l{width:26px;height:26px;flex-shrink:0;border-radius:7px;background:var(--gray-light);display:flex;align-items:center;justify-content:center;font-size:.76rem;font-weight:800;color:var(--text-muted)}
+.q-opt.ok .opt-l{background:var(--success);color:#fff}
+.q-opt.no .opt-l{background:var(--error);color:#fff}
+.q-opt.sel .opt-l{background:var(--blue);color:#fff}
+.fb-box{padding:14px 18px;border-radius:var(--radius-sm);margin-top:14px;font-size:.88rem;line-height:1.75}
+.fb-ok{background:rgba(34,197,94,.1);border-left:4px solid var(--success);color:var(--text-mid)}
+.fb-no{background:rgba(239,68,68,.08);border-left:4px solid var(--error);color:var(--text-mid)}
+.quiz-res{background:linear-gradient(135deg,#0d1b2a,#1e3a5f);border-radius:var(--radius);padding:44px 36px;text-align:center;color:#fff}
+.res-score{font-size:3.5rem;font-weight:800;color:var(--gold)}.res-label{font-size:1rem;color:rgba(255,255,255,.7);margin-bottom:20px}
+.res-badge{font-size:2.8rem;margin-bottom:10px}.res-msg{font-size:.98rem;color:rgba(255,255,255,.8);max-width:420px;margin:0 auto 24px;line-height:1.75}
+/* FLASHCARDS */
+.fc-area{display:flex;flex-direction:column;align-items:center;padding:16px 0}
+.fc-wrap{perspective:1200px;width:100%;max-width:540px;height:300px;cursor:pointer;margin-bottom:28px}
+.fc{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,0,.2,1)}
+.fc.flipped{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 36px;text-align:center;box-shadow:0 12px 40px rgba(13,27,42,.15)}
+.fc-front{background:linear-gradient(135deg,#0d1b2a,#1e3a5f);color:#fff}
+.fc-back{background:linear-gradient(135deg,#fff8e8,#fffaf2);border:2px solid rgba(240,180,41,.3);transform:rotateY(180deg)}
+.fc-f-label{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:14px}
+.fc-f-text{font-size:1.1rem;font-weight:700;color:#fff;line-height:1.55}
+.fc-hint{font-size:.7rem;color:rgba(255,255,255,.4);margin-top:16px}
+.fc-b-label{font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--orange);font-weight:700;margin-bottom:12px}
+.fc-b-text{font-size:.92rem;color:var(--text-mid);line-height:1.75}
+.fc-ctrls{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;margin-bottom:20px}
+.fc-btn{display:flex;align-items:center;gap:5px;padding:9px 18px;border-radius:9px;border:2px solid transparent;font-size:.8rem;font-weight:700;cursor:pointer;transition:var(--tr)}
+.fc-btn-k{background:rgba(34,197,94,.1);color:var(--success);border-color:rgba(34,197,94,.3)}.fc-btn-k:hover{background:var(--success);color:#fff}
+.fc-btn-r{background:rgba(245,158,11,.1);color:var(--warn);border-color:rgba(245,158,11,.3)}.fc-btn-r:hover{background:var(--warn);color:#fff}
+.fc-btn-s{background:var(--off-white);color:var(--text-muted);border-color:var(--gray-light)}.fc-btn-s:hover{background:var(--gray-light)}
+.fc-counter{font-size:.8rem;color:var(--text-muted);margin-bottom:14px;text-align:center}
+.fc-dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:380px}
+.fc-dot{width:9px;height:9px;border-radius:50%;background:var(--gray-light);transition:background .3s}
+.fc-dot.known{background:var(--success)}.fc-dot.review{background:var(--warn)}.fc-dot.current{background:var(--blue)}
+/* MISTAKES */
+.mis-card{background:var(--white);border-radius:var(--radius);border:1px solid var(--gray-light);box-shadow:var(--card-shadow);overflow:hidden;transition:var(--tr)}
+.mis-card:hover{box-shadow:var(--card-hover);transform:translateY(-2px)}
+.mis-hdr{padding:18px 22px;display:flex;align-items:flex-start;gap:14px}
+.mis-icon{width:40px;height:40px;flex-shrink:0;border-radius:11px;background:rgba(239,68,68,.1);display:flex;align-items:center;justify-content:center;font-size:1.15rem}
+.mis-body{padding:0 22px 18px}
+.mis-sec{margin-bottom:12px}
+.mis-sec-l{font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;margin-bottom:5px}
+.mis-sec-l.desc{color:var(--error)}.mis-sec-l.fix{color:var(--success)}
+.mis-sec-t{font-size:.87rem;color:var(--text-mid);line-height:1.7}
+.mis-tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.66rem;font-weight:700;background:rgba(239,68,68,.1);color:var(--error);margin-bottom:8px}
+/* JOURNAL */
+.j-prompts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.j-chip{padding:7px 13px;border-radius:99px;background:var(--off-white);border:1.5px solid var(--gray-light);font-size:.76rem;font-weight:500;color:var(--text-mid);cursor:pointer;transition:var(--tr)}
+.j-chip:hover{border-color:var(--blue);color:var(--blue)}.j-chip.active{border-color:var(--blue);background:rgba(30,95,160,.08);color:var(--blue);font-weight:700}
+.j-editor{background:var(--white);border-radius:var(--radius);border:1px solid var(--gray-light);box-shadow:var(--card-shadow);padding:24px;margin-bottom:24px}
+.j-input{width:100%;border:1.5px solid var(--gray-light);border-radius:var(--radius-sm);padding:10px 16px;font-size:.95rem;font-weight:700;font-family:var(--font);color:var(--text-dark);background:var(--off-white);margin-bottom:10px;transition:border-color .2s}
+.j-input:focus{outline:none;border-color:var(--blue)}
+.j-textarea{width:100%;min-height:160px;resize:vertical;border:1.5px solid var(--gray-light);border-radius:var(--radius-sm);padding:14px 16px;font-size:.92rem;font-family:var(--font);color:var(--text-dark);background:var(--off-white);transition:border-color .2s;line-height:1.75;margin-top:10px}
+.j-textarea:focus{outline:none;border-color:var(--blue)}
+.j-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+.j-entries{display:flex;flex-direction:column;gap:14px}
+.j-entry{background:var(--white);border-radius:var(--radius);border:1px solid var(--gray-light);box-shadow:var(--card-shadow);padding:20px 24px;transition:var(--tr)}
+.j-entry:hover{box-shadow:var(--card-hover)}
+.j-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+.j-date{font-size:.71rem;color:var(--text-muted)}
+.j-etitle{font-size:.95rem;font-weight:700;color:var(--text-dark);margin-bottom:6px}
+.j-preview{font-size:.87rem;color:var(--text-mid);line-height:1.7}
+.j-del{background:none;border:none;color:var(--text-muted);cursor:pointer;padding:3px 6px;border-radius:5px;transition:color .2s;font-size:.82rem}
+.j-del:hover{color:var(--error);background:rgba(239,68,68,.08)}
+/* DASHBOARD */
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px;margin-bottom:32px}
+.stat-c{background:var(--white);border-radius:var(--radius);padding:22px;box-shadow:var(--card-shadow);border:1px solid var(--gray-light);text-align:center}
+.stat-icon{font-size:1.6rem;margin-bottom:8px}.stat-val{font-size:2rem;font-weight:800;color:var(--text-dark)}.stat-lbl{font-size:.72rem;color:var(--text-muted);margin-top:3px}
+.meter{background:linear-gradient(135deg,#0d1b2a,#1e3a5f);border-radius:var(--radius);padding:28px 32px;color:#fff;margin-bottom:28px}
+.meter-t{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:18px}
+.meter-score{font-size:3.2rem;font-weight:800;color:var(--gold);display:inline-block}.meter-total{font-size:1.4rem;color:rgba(255,255,255,.4)}
+.meter-level{font-size:.78rem;color:rgba(255,255,255,.5);margin-left:10px}
+.mbar-row{margin-bottom:12px}
+.mbar-l{display:flex;justify-content:space-between;font-size:.76rem;color:rgba(255,255,255,.55);margin-bottom:5px}
+.mbar{height:7px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}
+.mbar-f{height:100%;border-radius:99px;transition:width .8s ease}
+.act-item{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--gray-light);font-size:.87rem;color:var(--text-mid)}
+.act-item:last-child{border-bottom:none}
+.act-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.act-time{font-size:.7rem;color:var(--text-muted);margin-left:auto;white-space:nowrap}
+/* UTILS */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:99px;font-size:.7rem;font-weight:700}
+.badge-b{background:rgba(30,95,160,.1);color:var(--blue)}.badge-g{background:rgba(34,197,94,.1);color:var(--success)}.badge-y{background:rgba(240,180,41,.12);color:var(--orange)}
+.empty{text-align:center;padding:48px 20px;color:var(--text-muted);font-size:.87rem}
+.empty-icon{font-size:2.8rem;margin-bottom:14px}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--gray-light);border-radius:3px}::-webkit-scrollbar-thumb:hover{background:var(--gray)}
+.hamburger{display:none;position:fixed;top:14px;left:14px;z-index:200;background:#0d1b2a;color:#fff;border:none;border-radius:9px;width:40px;height:40px;font-size:1.15rem;cursor:pointer;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+@media(max-width:900px){
+  .hamburger{display:flex}.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}.page{padding:20px 16px 52px}.hero{padding:28px 24px}.hero-badge{display:none}
+  .grid,.grid3{grid-template-columns:1fr}.dash-grid{grid-template-columns:repeat(2,1fr)}.qnav{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<button class="hamburger" id="hamBtn" aria-label="Menu">☰</button>
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-badge"><div class="logo-icon">🧠</div><span class="logo-text">MindMaster</span></div>
+    <div class="sidebar-book">Làm Chủ Tư Duy<br>Thay Đổi Vận Mệnh<br><span style="color:rgba(255,255,255,.35)">Adam Khoo & Stuart Tan</span></div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-label">Học Tập</div>
+    <div class="nav-item active" data-s="home"><span class="nav-icon">🏠</span>Trang Chủ</div>
+    <div class="nav-item" data-s="principles"><span class="nav-icon">💡</span>12 Nguyên Lý</div>
+    <div class="nav-item" data-s="actions"><span class="nav-icon">⚡</span>Hành Động</div>
+    <div class="nav-label">Luyện Tập</div>
+    <div class="nav-item" data-s="quiz"><span class="nav-icon">🎯</span>Quiz Tình Huống</div>
+    <div class="nav-item" data-s="flashcards"><span class="nav-icon">📇</span>Flashcards</div>
+    <div class="nav-label">Phản Tư</div>
+    <div class="nav-item" data-s="mistakes"><span class="nav-icon">⚠️</span>Sai Lầm Phổ Biến</div>
+    <div class="nav-item" data-s="journal"><span class="nav-icon">📓</span>Nhật Ký</div>
+    <div class="nav-item" data-s="dashboard"><span class="nav-icon">📊</span>Tiến Trình</div>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="prog-wrap"><div class="prog-label"><span>Tiến Độ</span><span id="oPct">0%</span></div><div class="prog-bar"><div class="prog-fill" id="oBar" style="width:0%"></div></div></div>
+    <button class="theme-toggle" id="themeBtn"><div class="tog-sw" id="togSw"></div><span id="themeLbl">Chế Độ Sáng</span></button>
+    <div class="data-btns">
+      <button class="data-btn" onclick="exportData()">📤 Xuất</button>
+      <button class="data-btn" onclick="importData()">📥 Nhập</button>
+      <button class="data-btn" onclick="resetData()">🔄 Reset</button>
+    </div>
+  </div>
+</div>
+<div class="main">
+  <!-- HOME -->
+  <section class="page active" id="s-home"><div class="page-inner">
+    <div class="hero">
+      <div class="hero-badge">🧠<br><span style="font-size:.5rem;color:rgba(255,255,255,.5)">NLP</span></div>
+      <div class="hero-tag">Ứng Dụng Học Tập</div>
+      <div class="hero-title">Làm Chủ <span>Tư Duy</span><br>Thay Đổi Vận Mệnh</div>
+      <div class="hero-sub">Nền tảng NLP từ Adam Khoo & Stuart Tan — Tái lập trình não bộ, thay đổi niềm tin, và hành động để kiến tạo cuộc sống bạn mong muốn.</div>
+      <div class="hero-stats">
+        <div><div class="hero-val">12</div><div class="hero-lbl">Nguyên Lý</div></div>
+        <div><div class="hero-val">10</div><div class="hero-lbl">Quiz</div></div>
+        <div><div class="hero-val">16</div><div class="hero-lbl">Flashcards</div></div>
+        <div><div class="hero-val">12</div><div class="hero-lbl">Sai Lầm</div></div>
+      </div>
+    </div>
+    <div class="formula">
+      <div class="formula-t">🔗 Công Thức Chuyển Hóa — Bám Sát Sách</div>
+      <div class="formula-chain">
+        <div class="f-step"><div class="f-step-icon">💭</div><span class="f-step-name">Belief</span><span class="f-step-vi">Niềm Tin</span></div><div class="f-arrow">→</div>
+        <div class="f-step"><div class="f-step-icon">❤️</div><span class="f-step-name">Emotion</span><span class="f-step-vi">Cảm Xúc</span></div><div class="f-arrow">→</div>
+        <div class="f-step"><div class="f-step-icon">🔍</div><span class="f-step-name">Decision</span><span class="f-step-vi">Quyết Định</span></div><div class="f-arrow">→</div>
+        <div class="f-step"><div class="f-step-icon">⚡</div><span class="f-step-name">Action</span><span class="f-step-vi">Hành Động</span></div><div class="f-arrow">→</div>
+        <div class="f-step" style="background:linear-gradient(135deg,rgba(240,180,41,.15),rgba(240,180,41,.05));border-color:rgba(240,180,41,.3)"><div class="f-step-icon">🏆</div><span class="f-step-name" style="color:var(--orange)">Result</span><span class="f-step-vi">Kết Quả</span></div>
+      </div>
+    </div>
+    <div class="qnav" id="quickNav"></div>
+  </div></section>
+  <!-- PRINCIPLES -->
+  <section class="page" id="s-principles"><div class="page-inner">
+    <div class="page-hdr"><div class="page-tag">Nền Tảng NLP</div><h2 class="page-title">12 Nguyên Lý Cốt Lõi</h2><div class="page-line"></div><p class="page-desc">Mỗi nguyên lý theo chuỗi <strong>Niềm Tin → Cảm Xúc → Quyết Định → Hành Động → Kết Quả</strong></p></div>
+    <div class="grid" id="pGrid"></div>
+  </div></section>
+  <!-- ACTIONS -->
+  <section class="page" id="s-actions"><div class="page-inner">
+    <div class="page-hdr"><div class="page-tag">Thực Hành</div><h2 class="page-title">Hành Động Chuyển Hóa</h2><div class="page-line"></div><p class="page-desc">12 nguyên lý → 12 bộ hành động cụ thể. Nhấn vào tiêu đề để mở rộng.</p></div>
+    <div id="aCont"></div>
+  </div></section>
+  <!-- QUIZ -->
+  <section class="page" id="s-quiz"><div class="page-inner">
+    <div class="page-hdr"><div class="page-tag">Kiểm Tra</div><h2 class="page-title">Quiz Tình Huống</h2><div class="page-line"></div><p class="page-desc">10 tình huống thực tế — chọn phản ứng đúng theo tinh thần sách.</p></div>
+    <div class="quiz-c" id="quizC"></div>
+  </div></section>
+  <!-- FLASHCARDS -->
+  <section class="page" id="s-flashcards"><div class="page-inner">
+    <div class="page-hdr"><div class="page-tag">Ôn Tập</div><h2 class="page-title">Flashcards NLP</h2><div class="page-line"></div><p class="page-desc">Nhấp vào thẻ để lật. Đánh dấu tiến trình ôn tập.</p></div>
+    <div class="fc-area" id="fcArea"></div>
+  </div></section>
+  <!-- MISTAKES -->
+  <section class="page" id="s-mistakes"><div class="page-inner">
+    <div class="page-hdr"><div class="page-tag">Nhận Diện</div><h2 class="page-title">12 Sai Lầm Phổ Biến</h2><div class="page-line"></div><p class="page-desc">Những bẫy tư duy cản trở quá trình thay đổi — và cách vượt qua.</p></div>
+    <div class="grid3" id="misGrid"></div>
+  </div></section>
+  <!-- JOURNAL -->
+  <section class="page" id="s-journal"><div class="page-inner">
+    <div class="page-hdr"><div class="page-tag">Tự Nhìn Lại</div><h2 class="page-title">Nhật Ký Phản Tư</h2><div class="page-line"></div><p class="page-desc">Ghi lại suy ngẫm. Dữ liệu lưu tự động trong thiết bị.</p></div>
+    <div style="font-size:.8rem;color:var(--text-muted);margin-bottom:10px">Câu hỏi gợi mở:</div>
+    <div class="j-prompts" id="jPrompts"></div>
+    <div class="j-editor">
+      <h3 style="font-size:1rem;margin-bottom:14px">✍️ Ghi Chép Mới</h3>
+      <input class="j-input" id="jTitle" placeholder="Tiêu đề...">
+      <div id="jPromptShow" style="font-size:.87rem;color:var(--blue);font-style:italic;min-height:22px;margin-bottom:6px"></div>
+      <textarea class="j-textarea" id="jText" placeholder="Viết suy ngẫm tại đây..."></textarea>
+      <div class="j-actions">
+        <button class="btn btn-o btn-sm" id="jClear">Xóa Trắng</button>
+        <button class="btn btn-g btn-sm" id="jSave">💾 Lưu</button>
+      </div>
+    </div>
+    <div style="font-size:.8rem;color:var(--text-muted);margin-bottom:14px" id="jLabel"></div>
+    <div class="j-entries" id="jEntries"></div>
+  </div></section>
+  <!-- DASHBOARD -->
+  <section class="page" id="s-dashboard"><div class="page-inner">
+    <div class="page-hdr"><div class="page-tag">Tổng Quan</div><h2 class="page-title">Tiến Trình Thay Đổi</h2><div class="page-line"></div><p class="page-desc">Theo dõi hành trình chuyển hóa tư duy.</p></div>
+    <div class="meter" id="meterCard">
+      <div class="meter-t">🧭 Chỉ Số Chuyển Hóa Tư Duy</div>
+      <div style="margin-bottom:20px"><span class="meter-score" id="mScore">0</span><span class="meter-total">/100</span><span class="meter-level" id="mLevel"></span></div>
+      <div class="mbar-row"><div class="mbar-l"><span>Nguyên Lý</span><span id="dP">0/12</span></div><div class="mbar"><div class="mbar-f" id="dPB" style="width:0%;background:linear-gradient(90deg,#2e7dd1,#5ba4e6)"></div></div></div>
+      <div class="mbar-row"><div class="mbar-l"><span>Checklist</span><span id="dC">0%</span></div><div class="mbar"><div class="mbar-f" id="dCB" style="width:0%;background:linear-gradient(90deg,#f0b429,#e8711a)"></div></div></div>
+      <div class="mbar-row"><div class="mbar-l"><span>Quiz</span><span id="dQ">Chưa làm</span></div><div class="mbar"><div class="mbar-f" id="dQB" style="width:0%;background:linear-gradient(90deg,#22c55e,#16a34a)"></div></div></div>
+      <div class="mbar-row"><div class="mbar-l"><span>Flashcards</span><span id="dF">0/16</span></div><div class="mbar"><div class="mbar-f" id="dFB" style="width:0%;background:linear-gradient(90deg,#a855f7,#7c3aed)"></div></div></div>
+    </div>
+    <div class="dash-grid" id="statsG"></div>
+    <div class="card" style="margin-top:20px"><h3 style="font-size:.95rem;margin-bottom:18px">📋 Hoạt Động Gần Đây</h3><div id="recAct"></div></div>
+  </div></section>
+</div>
+<!-- MODAL -->
+<div class="modal" id="pModal"><div class="modal-box"><div class="modal-hdr" id="mHdr"><button class="modal-close" id="mClose">✕</button><div id="mHdrC"></div></div><div class="modal-body" id="mBody"></div></div></div>
+<input type="file" id="importFile" style="display:none" accept=".json">
+
+<script>
+/* ============================================================
+   DATA LAYER — BÁM SÁT SÁCH "LÀM CHỦ TƯ DUY, THAY ĐỔI VẬN MỆNH"
+   ============================================================ */
+const PRINCIPLES=[
+{id:1,theme:"Tiềm Năng Nội Tại",title:"Bạn Đã Có Sẵn Mọi Điều Kiện Để Thành Công",
+summary:"Tất cả chúng ta đều có cùng 'phần cứng' — hơn 1000 tỉ nơ-ron thần kinh. Sự khác biệt không nằm ở tài năng bẩm sinh mà ở 'chương trình' được cài đặt. Tiềm năng nội tại của bạn là vũ khí mạnh mẽ nhất.",
+example:"Honda, Sony, Apple — Soichiro Honda, Akio Morita, Steve Jobs đều bắt đầu từ tay trắng. Họ không có tiền hay mối quan hệ, nhưng biết tận dụng tiềm năng bên trong mình.",
+reflection:"Bạn đã bao giờ tự giới hạn bằng lý do 'thiếu điều kiện' chưa? Điều kiện nào bạn đang coi là rào cản mà thực ra không phải?",
+inspiration:"Bộ não bạn là siêu máy tính mạnh nhất vũ trụ — vấn đề là bạn đang chạy phần mềm nào?",
+chain:["Tin vào tiềm năng","Tự tin","Dám mơ lớn","Hành động không chần chừ","Kết quả vượt mong đợi"]},
+
+{id:2,theme:"Công Thức Thành Công",title:"Công Thức Thành Công Tuyệt Đỉnh",
+summary:"Mọi người thành công đều theo công thức: (1) Niềm tin mạnh mẽ + Giá trị sống → (2) Đặt mục tiêu cụ thể → (3) Hành động quyết liệt → (4) Nhận biết kết quả → (5) Điều chỉnh linh hoạt. Bỏ một bước là thất bại.",
+example:"Gates, Branson, Jobs có chiến lược khác nhau nhưng đều theo cùng công thức: niềm tin mạnh, mục tiêu rõ, hành động liên tục và không ngừng điều chỉnh.",
+reflection:"Bạn đang thiếu bước nào trong công thức? Bạn có mục tiêu rõ ràng chưa hay chỉ có mong muốn mơ hồ?",
+inspiration:"Thành công không phải ngẫu nhiên — đó là kết quả có thể tái tạo khi biết công thức.",
+chain:["Tin vào công thức","Hứng khởi","Lập kế hoạch chi tiết","Thực thi từng bước","Thành công"]},
+
+{id:3,theme:"Quyết Tâm Tuyệt Đối",title:"Biến Mong Muốn Thành Điều Bắt Buộc",
+summary:"Chỉ khi mục tiêu trở thành điều BẮT BUỘC PHẢI LÀM, bạn mới tận dụng được nguồn lực vô hạn bên trong. Chừng nào còn 'muốn' thay vì 'phải', bạn sẽ luôn tìm lý do để không hành động.",
+example:"Vị tướng đốt thuyền khi đổ bộ lên đất địch — đặt quân mình vào tình thế 'thắng hoặc chết'. Serene — người mẹ chiến thắng ung thư vì con cái cần cô.",
+reflection:"Điều gì khiến bạn chỉ 'muốn' mà chưa 'phải'? Nếu không đạt mục tiêu thì hậu quả thực sự là gì?",
+inspiration:"Khi bạn đốt cầu, bạn không còn đường lùi — và lúc đó bạn sẽ tìm ra cách.",
+chain:["Tin điều này BẮT BUỘC","Quyết tâm cao độ","Cam kết không lùi","Hành động bằng mọi giá","Đạt mục tiêu"]},
+
+{id:4,theme:"Trách Nhiệm Tuyệt Đối",title:"Chịu 100% Trách Nhiệm Cho Cuộc Sống",
+summary:"Chừng nào bạn đổ lỗi cho hoàn cảnh, người khác hay xã hội, bạn trao quyền kiểm soát cho họ và biến mình thành nạn nhân bất lực. Nhận 100% trách nhiệm = 100% quyền năng thay đổi.",
+example:"Thay vì 'Lương thấp vì sếp không đánh giá đúng', hỏi 'Tôi cần làm gì để chứng minh giá trị? Tôi có thể xung phong đảm nhận dự án khó để chứng tỏ bản thân không?'",
+reflection:"Trong lĩnh vực nào bạn đang đóng vai nạn nhân? Nếu nhận 100% trách nhiệm, bạn sẽ làm gì khác?",
+inspiration:"Bạn không thể thay đổi gió, nhưng có thể điều chỉnh cánh buồm.",
+chain:["Tin 'Tôi tạo ra kết quả'","Mạnh mẽ & chủ động","Tìm giải pháp","Hành động thay đổi","Cuộc sống trong tầm kiểm soát"]},
+
+{id:5,theme:"Sức Mạnh Niềm Tin",title:"Niềm Tin Là Công Tắc Bật/Tắt Tiềm Năng",
+summary:"Niềm tin hoạt động như hệ điều hành não bộ — quyết định bạn dám mơ, dám làm gì. Niềm tin tích cực mở khóa tiềm năng; niềm tin giới hạn khóa chặt nó lại. Anh em Wright chỉ là thợ sửa xe đạp nhưng tin mình có thể bay.",
+example:"Gandhi chỉ là luật sư bình thường nhưng niềm tin mãnh liệt vào sức mạnh phi bạo lực đã giúp ông giải phóng cả Ấn Độ khỏi Đế quốc Anh.",
+reflection:"Bạn đang giữ niềm tin giới hạn nào? Niềm tin đó đến từ đâu — ai đã 'cài đặt' nó?",
+inspiration:"Niềm tin mạnh giúp người bình thường làm điều phi thường. Niềm tin yếu làm thui chột người tài năng nhất.",
+chain:["Tin vào khả năng","Tự tin & hứng khởi","Dám đặt mục tiêu cao","Hành động không bỏ cuộc","Thành quả phi thường"]},
+
+{id:6,theme:"Hành Động Quyết Liệt",title:"Hành Động Tạo Ra Mọi Kết Quả",
+summary:"Kiến thức không tạo ra kết quả — chỉ hành động mới làm được. Bill Gates, Steve Jobs, Richard Branson đều không tốt nghiệp đại học nhưng hành động không ngừng. Kiến thức là tiềm năng, hành động biến nó thành hiện thực.",
+example:"Nhiều tiến sĩ Harvard phải đi làm thuê cho những người không bằng đại học — vì nhóm sau hành động quyết liệt và nhất quán hơn.",
+reflection:"Bạn đang thiếu kiến thức hay thiếu hành động? Bạn có đang 'chuẩn bị mãi mà không bắt đầu'?",
+inspiration:"Thành công được định nghĩa bằng hành động, không phải bằng số kiến thức bạn sở hữu.",
+chain:["Tin hành động là chìa khóa","Năng lượng cao","Cam kết hành động mỗi ngày","Kiên trì thực thi","Kết quả tích lũy"]},
+
+{id:7,theme:"Quản Lý Cảm Xúc",title:"Bạn Tạo Ra Cảm Xúc Của Chính Mình",
+summary:"Cảm xúc không do hoàn cảnh tạo ra — chúng được tạo bởi: (1) Dáng vẻ điệu bộ của bạn và (2) Hình ảnh tái hiện trong tâm trí. Thay đổi hai yếu tố này là thay đổi hoàn toàn cảm xúc.",
+example:"Cùng xem một vở kịch trễ 1 tiếng: Adam tập trung vào nội dung tuyệt vời nên hài lòng; bạn anh tập trung vào sự trễ nên thất vọng. Cùng sự kiện, khác góc nhìn.",
+reflection:"Lần gần đây nhất bạn tiêu cực, bạn đang tập trung vào gì? Nếu đổi góc nhìn thì sao?",
+inspiration:"Cảm xúc là ngôn ngữ của tư duy. Làm chủ tư duy là làm chủ cảm xúc.",
+chain:["Tin 'Tôi kiểm soát cảm xúc'","Bình tĩnh tự chủ","Chọn góc nhìn tích cực","Phản ứng mạnh mẽ","Kết quả tốt hơn"]},
+
+{id:8,theme:"Điều Khiển Não Bộ",title:"Điều Khiển Hình Ảnh Tái Hiện Trong Tâm Trí",
+summary:"Bạn tái hiện thế giới qua hình ảnh (thị giác), âm thanh (thính giác) và cảm giác (cảm nhận) nội tại. Để điều khiển cảm xúc, bạn phải làm chủ NHỮNG GÌ bạn tập trung và CÁCH THỨC suy nghĩ.",
+example:"Thay hình ảnh thất bại to-rõ-gần bằng hình ảnh thành công sáng-lớn-rực rỡ. Thay giọng nội tâm chê bai thành giọng khuyến khích. Kỹ thuật Submodalities trong NLP.",
+reflection:"Khi lo lắng, bạn đang 'chiếu phim' gì trong đầu? Nếu phóng to hình ảnh thành công, cảm xúc bạn thay đổi thế nào?",
+inspiration:"Bạn là đạo diễn bộ phim cuộc đời mình — hãy chiếu những thước phim đáng xem.",
+chain:["Tin mình điều khiển được suy nghĩ","Tỉnh táo","Chọn lọc hình ảnh nội tâm","Tập trung vào điều tích cực","Cảm xúc và kết quả tối ưu"]},
+
+{id:9,theme:"Neo Cảm Xúc",title:"Neo Cảm Xúc — Khởi Động Trạng Thái Tối Ưu",
+summary:"Neo cảm xúc là tác nhân kích thích (hình ảnh, âm thanh, cử chỉ) liên kết với trạng thái cảm xúc nhất định. Dựa trên 'phản xạ có điều kiện' của Pavlov, bạn có thể TẠO CHỦ Ý neo tích cực để bật sức mạnh tức thì.",
+example:"Adam Khoo dùng nhạc Rocky làm chuông báo thức để khởi động ngày với năng lượng cao. Khi chạy mệt trong quân đội, ông 'phát' nhạc Chariots of Fire trong đầu.",
+reflection:"Neo cảm xúc tích cực của bạn là gì? Âm nhạc, hình ảnh, cử chỉ nào khiến bạn bật năng lượng tức thì?",
+inspiration:"Bạn có ngân hàng cảm xúc sẵn sàng — chỉ cần biết cách rút.",
+chain:["Tin vào khả năng kiểm soát cảm xúc","Chủ động thiết kế trạng thái","Tạo neo tích cực","Kích hoạt neo khi cần","Luôn ở trạng thái tối ưu"]},
+
+{id:10,theme:"Ý Nghĩa Sự Việc",title:"Tìm Ý Nghĩa Tích Cực Cho Mọi Sự Việc",
+summary:"'Ý nghĩa mà tôi chọn cho một sự việc chính là ý nghĩa mà tôi tạo ra' — Adam Khoo. Cùng một sự kiện, ý nghĩa bạn gán cho nó quyết định cảm xúc, hành động và cả tương lai.",
+example:"Bị sa thải sau 20 năm: người gán ý nghĩa 'tôi vô giá trị' sẽ suy sụp. Người gán ý nghĩa 'đây là cơ hội bắt đầu lại với tự do' sẽ hành động mạnh mẽ hơn.",
+reflection:"Sự việc tiêu cực gần nhất bạn gặp — bạn đã gán ý nghĩa gì? Có ý nghĩa tích cực hơn nào bạn có thể chọn?",
+inspiration:"Ý nghĩa là sự lựa chọn — hãy chọn ý nghĩa trao quyền cho bạn.",
+chain:["Tin mình chọn được ý nghĩa","Bình tĩnh","Gán ý nghĩa tích cực","Hành động từ góc nhìn trao quyền","Kết quả tích cực hơn"]},
+
+{id:11,theme:"Giá Trị Sống",title:"Giá Trị Sống — Động Lực Phấn Đấu Thực Sự",
+summary:"Giá trị sống là những 'nút bấm cảm xúc' điều khiển hành vi. Cảm xúc thúc đẩy hành động nhiều hơn lý trí. Khi hành động xung đột với giá trị cốt lõi, bạn mất động lực. Khi đồng nhất, sức mạnh vô tận.",
+example:"Người mẹ trẻ không đạt chỉ tiêu bán hàng vì cô coi trọng gia đình. Khi Adam Khoo giúp kết nối thành công = 'cho con cuộc sống tốt hơn', động lực tăng vọt.",
+reflection:"5 giá trị quan trọng nhất của bạn là gì? Cuộc sống hiện tại có phản ánh chúng không?",
+inspiration:"Biết giá trị của mình là biết cội rễ. Sống đúng với giá trị là sống với toàn bộ sức mạnh.",
+chain:["Rõ về giá trị sống","Cảm thấy có ý nghĩa","Quyết định đúng hướng","Hành động bền vững","Hạnh phúc và thành công"]},
+
+{id:12,theme:"Thiết Kế Vận Mệnh",title:"Thiết Kế Cuộc Sống Bạn Muốn Sống",
+summary:"Nếu không có kế hoạch cho cuộc đời, bạn sẽ trở thành phần trong kế hoạch của người khác. Nghiên cứu Yale 1953: 3% viết mục tiêu cụ thể, 20 năm sau thu nhập gấp 3 lần 97% còn lại cộng lại.",
+example:"Adam Khoo năm 15 tuổi đã viết kế hoạch cuộc đời chi tiết. Năm 26, ông đã viết sách bán chạy, điều hành 3 công ty và trở thành triệu phú — đúng theo bản thiết kế.",
+reflection:"Cuộc sống 5 năm tới trông như thế nào? Bạn đang sống theo kế hoạch của ai — của mình hay của người khác?",
+inspiration:"Người ước mơ để trốn tránh thực tại. Kẻ mơ ước để thay đổi thực tại vĩnh viễn. — Soichiro Honda",
+chain:["Tin vào khả năng thiết kế số phận","Hào hứng về tương lai","Lập vision board chi tiết","Hành động mỗi ngày","Cuộc sống như mơ thành hiện thực"]}
+];
+
+const ACTIONS=[
+{id:1,pt:"Bạn Đã Có Sẵn Mọi Điều Kiện Để Thành Công",qa:["Liệt kê 5 kỹ năng/điểm mạnh bạn đang có (5 phút)","Đọc 1 tiểu sử người thành công từ tay trắng (10 phút)"],nac:"Mỗi sáng đứng trước gương nói: 'Tôi có đủ mọi thứ cần thiết để thành công hôm nay'. Nhắm mắt hình dung bạn đang dùng tài năng tối ưu.",habit:"Mỗi tối ghi lại 1 điểm mạnh/tiến bộ trong ngày.",it:"Nếu tôi nghĩ 'Tôi không đủ điều kiện' → thì hỏi 'Tôi đang có gì? Làm sao tận dụng?'",avoid:"Đừng so sánh điểm xuất phát của bạn với điểm hiện tại của người khác.",checks:["Viết 5 điểm mạnh","Đọc tiểu sử truyền cảm hứng","Thực hành affirmation sáng nay"]},
+{id:2,pt:"Công Thức Thành Công Tuyệt Đỉnh",qa:["Viết ra 5 bước của Công Thức Thành Công áp dụng cho mục tiêu hiện tại (8 phút)","Liệt kê 3 lần bạn đã vô tình dùng công thức này thành công"],nac:"Visualisation: Hình dung bạn đang thực hiện từng bước công thức — đặt mục tiêu, hành động, nhận phản hồi, điều chỉnh — và đạt kết quả mong muốn.",habit:"Mỗi tuần, review lại: Tuần qua tôi đã theo đúng 5 bước chưa? Bước nào cần cải thiện?",it:"Nếu tôi gặp thất bại → thì hỏi 'Phản hồi này dạy tôi điều gì? Tôi cần điều chỉnh chiến lược nào?'",avoid:"Đừng nhảy thẳng vào hành động mà không có mục tiêu rõ ràng — như lái xe không có bản đồ.",checks:["Viết 5 bước cho mục tiêu","Liệt kê 3 lần dùng công thức","Thực hành visualisation"]},
+{id:3,pt:"Biến Mong Muốn Thành Điều Bắt Buộc",qa:["Viết ra lý do TẠI SAO mục tiêu này BẮT BUỘC phải đạt (7 phút)","Viết ra hậu quả nếu KHÔNG đạt được — đau đớn nhất có thể"],nac:"Đọc to danh sách hậu quả nếu không thay đổi. Sau đó đọc to danh sách phần thưởng khi thành công. Cảm nhận sự tương phản cảm xúc mạnh mẽ.",habit:"Mỗi sáng đọc lại lý do 'phải làm' — duy trì lửa quyết tâm.",it:"Nếu tôi muốn bỏ cuộc → thì đọc lại danh sách hậu quả và tự hỏi 'Tôi có chấp nhận hậu quả này?'",avoid:"Đừng để mục tiêu chỉ là 'thì cũng tốt thôi' — phải là 'bắt buộc, không có đường lùi'.",checks:["Viết lý do BẮT BUỘC","Viết hậu quả nếu không đạt","Đọc to cả hai danh sách"]},
+{id:4,pt:"Chịu 100% Trách Nhiệm Cho Cuộc Sống",qa:["Chọn 1 vấn đề bạn hay đổ lỗi — viết 3 điều BẠN có thể làm khác (7 phút)","Thay 'Tại vì họ/nó' bằng 'Tôi có thể...' trong 24 giờ"],nac:"Đọc to: 'Tôi là người duy nhất chịu trách nhiệm cho kết quả cuộc sống mình. Tôi có sức mạnh thay đổi mọi thứ.' Cảm nhận sức mạnh từ đó.",habit:"Cuối ngày hỏi: 'Tôi đã phản ứng thế nào? Có thể cải thiện gì?' thay vì 'Ai khiến tôi khó chịu?'",it:"Nếu tôi sắp đổ lỗi → thì dừng 3 giây hỏi 'Vai trò của tôi trong tình huống này là gì?'",avoid:"Đừng nhầm trách nhiệm với tự trừng phạt — trách nhiệm là về hành động tương lai.",checks:["Xác định 1 lĩnh vực đang đổ lỗi","Viết 3 điều tôi có thể làm khác","Thực hành 24h không đổ lỗi"]},
+{id:5,pt:"Niềm Tin Là Công Tắc Bật/Tắt Tiềm Năng",qa:["Chọn 1 niềm tin giới hạn, viết 3 bằng chứng ngược lại (8 phút)","Viết niềm tin trao quyền mới thay thế và đọc to 5 lần"],nac:"Swish Pattern: Hình dung mình với niềm tin cũ (nhỏ, mờ, xa). 'Phóng to' hình ảnh mình với niềm tin mới (lớn, sáng, gần). Lặp 5 lần nhanh.",habit:"Mỗi tuần chọn 1 niềm tin giới hạn để thay thế bằng niềm tin trao quyền.",it:"Nếu nghe giọng nội tâm tiêu cực → thì chuyển nó thành giọng hài hước nhỏ dần, rồi hỏi 'Niềm tin nào tốt hơn?'",avoid:"Đừng đấu tranh trực tiếp với niềm tin cũ — tạo niềm tin mới mạnh hơn thay thế.",checks:["Xác định 1 niềm tin giới hạn","Tìm 3 bằng chứng ngược lại","Thực hành Swish Pattern"]},
+{id:6,pt:"Hành Động Tạo Ra Mọi Kết Quả",qa:["Xác định 1 việc bạn đã trì hoãn — bắt đầu ngay trong 10 phút tới","Chọn 1 mục tiêu, chia thành 3 hành động cụ thể có thể làm hôm nay"],nac:"Đứng dậy, thay đổi tư thế mạnh mẽ (vai mở, ngực ưỡn, bước nhanh). Nói to: 'Hành động ngay bây giờ!' Cảm nhận năng lượng hành động.",habit:"Mỗi sáng xác định TOP 1 việc quan trọng nhất và làm nó TRƯỚC TIÊN.",it:"Nếu tôi muốn trì hoãn → thì đếm 5-4-3-2-1 rồi bắt đầu ngay, không cần hoàn hảo.",avoid:"Đừng chờ có đủ kiến thức mới hành động — hành động chính là cách học nhanh nhất.",checks:["Bắt đầu 1 việc đã trì hoãn","Chia mục tiêu thành 3 hành động","Thay đổi tư thế mạnh mẽ"]},
+{id:7,pt:"Bạn Tạo Ra Cảm Xúc Của Chính Mình",qa:["Làm Bảng Kiểm Kê Cảm Xúc: liệt kê 10 cảm xúc thường ngày (8 phút)","Khi buồn, thử thay đổi dáng vẻ: đứng thẳng, vai mở, mỉm cười — quan sát cảm xúc thay đổi"],nac:"Tạo danh sách 'playlist cảm xúc': 5 bài hát/hình ảnh/kỷ niệm khiến bạn tức thì vui vẻ, tự tin, hứng khởi. Khi cần, 'phát' playlist trong tâm trí.",habit:"Mỗi sáng bắt đầu ngày bằng tư thế chiến thắng (2 phút) + nghĩ về điều biết ơn.",it:"Nếu tôi cảm thấy tiêu cực → thì lập tức thay đổi tư thế cơ thể và tập trung vào điều tích cực.",avoid:"Đừng nói 'Tôi BUỘC phải cảm thấy thế này vì hoàn cảnh' — đó là từ bỏ quyền kiểm soát.",checks:["Làm bảng kiểm kê 10 cảm xúc","Thử thay đổi dáng vẻ khi buồn","Tạo playlist cảm xúc tích cực"]},
+{id:8,pt:"Điều Khiển Hình Ảnh Tái Hiện Trong Tâm Trí",qa:["Chọn 1 kỷ niệm tiêu cực → làm nhỏ/mờ/xa hình ảnh đó trong tâm trí (5 phút)","Chọn 1 mục tiêu → phóng to/sáng/gần hình ảnh thành công trong tâm trí"],nac:"Kỹ thuật Submodalities: Lấy hình ảnh lo lắng → thu nhỏ thành hình đen trắng ở xa. Lấy hình ảnh tự tin → phóng to thành màu rực rỡ ngay trước mắt. Lặp lại 5 lần.",habit:"Trước khi ngủ, 'chiếu phim' 3 phút về ngày mai thành công: bạn tự tin, mạnh mẽ, đạt kết quả tốt.",it:"Nếu tôi lo lắng về tương lai → thì thu nhỏ hình ảnh lo lắng và phóng to hình ảnh thành công.",avoid:"Đừng liên tục 'replay' những hình ảnh thất bại to-rõ-gần — điều đó chỉ củng cố nỗi sợ.",checks:["Thu nhỏ 1 hình ảnh tiêu cực","Phóng to 1 hình ảnh thành công","Chiếu phim thành công trước ngủ"]},
+{id:9,pt:"Neo Cảm Xúc — Khởi Động Trạng Thái Tối Ưu",qa:["Chọn 1 bài hát khiến bạn tức thì phấn chấn — đặt làm chuông báo thức (3 phút)","Tạo 1 cử chỉ neo: nắm tay + hít thở sâu khi đang ở trạng thái tự tin nhất"],nac:"Tạo neo cảm xúc có chủ ý: (1) Nhớ lại lúc tự tin nhất, (2) Khi cảm xúc đạt đỉnh, nắm chặt tay phải, (3) Giữ 10 giây, (4) Lặp lại 5 lần với cùng cử chỉ. Sau đó test: nắm tay phải → cảm giác tự tin quay lại.",habit:"Mỗi sáng kích hoạt neo cảm xúc tích cực trước khi bắt đầu ngày.",it:"Nếu tôi cần tự tin trước tình huống quan trọng → thì kích hoạt neo cảm xúc đã tạo.",avoid:"Đừng để neo cảm xúc tiêu cực kiểm soát bạn (VD: nghe 1 bài hát buồn → tự động buồn). Nhận ra và thay thế.",checks:["Đặt bài hát phấn chấn làm chuông","Tạo cử chỉ neo tự tin","Kích hoạt neo sáng nay"]},
+{id:10,pt:"Tìm Ý Nghĩa Tích Cực Cho Mọi Sự Việc",qa:["Chọn 1 sự kiện tiêu cực gần đây — viết ra 3 ý nghĩa tích cực có thể rút ra (8 phút)","Hỏi: 'Sự việc này đang dạy tôi điều gì? Tôi sẽ mạnh hơn thế nào nhờ nó?'"],nac:"Mỗi khi gặp sự việc khó khăn, lập tức hỏi to: 'Ý nghĩa TỐT NHẤT mà tôi có thể gán cho sự việc này là gì?' Viết ra và đọc to câu trả lời.",habit:"Cuối ngày viết 'Bài học hôm nay': Sự việc khó khăn + Ý nghĩa tích cực tôi chọn + Tôi sẽ làm gì.",it:"Nếu tôi gán ý nghĩa tiêu cực cho sự việc → thì dừng lại hỏi 'Ý nghĩa nào sẽ trao quyền cho tôi hơn?'",avoid:"Đừng mặc định gán ý nghĩa 'tôi là nạn nhân' — hãy luôn tìm ý nghĩa 'tôi đang học và trưởng thành'.",checks:["Viết 3 ý nghĩa tích cực","Hỏi 'sự việc này dạy tôi gì'","Viết bài học cuối ngày"]},
+{id:11,pt:"Giá Trị Sống — Động Lực Thực Sự",qa:["Viết ra 5 giá trị quan trọng nhất của bạn (tự do, an toàn, tình yêu...) — xếp theo thứ tự (8 phút)","Kiểm tra: mục tiêu hiện tại có đồng nhất với giá trị cốt lõi không?"],nac:"Với mỗi giá trị, hình dung cuộc sống khi bạn đang SỐNG ĐÚNG giá trị đó: bạn ở đâu, làm gì, cảm thấy thế nào. Cảm nhận năng lượng từ sự đồng nhất.",habit:"Mỗi tuần hỏi: 'Tuần qua tôi đã sống đúng giá trị cốt lõi chưa? Quyết định nào xung đột với giá trị?'",it:"Nếu tôi mất động lực → thì kết nối mục tiêu với giá trị sống: 'Đạt mục tiêu này phục vụ giá trị nào của tôi?'",avoid:"Đừng theo đuổi mục tiêu chỉ vì người khác muốn — nó phải phản ánh giá trị CỦA BẠN.",checks:["Viết 5 giá trị sống","Kiểm tra đồng nhất mục tiêu-giá trị","Hình dung cuộc sống đúng giá trị"]},
+{id:12,pt:"Thiết Kế Cuộc Sống Bạn Muốn Sống",qa:["Viết Vision Board chi tiết: 1 năm, 5 năm, 10 năm — cụ thể như một bức tranh (10 phút)","Chia vision 1 năm thành 4 mục tiêu quý, mỗi quý có 3 hành động cụ thể"],nac:"Visualisation 5 phút: Nhắm mắt, hình dung cuộc sống lý tưởng 5 năm tới. Bạn ở đâu? Làm gì? Với ai? Thu nhập bao nhiêu? Cảm thấy thế nào? Hít thở sâu và CẢM NHẬN thật sống động.",habit:"Mỗi sáng đọc to mục tiêu + visualisation 3 phút. Mỗi tối review: hôm nay tôi đã tiến gần mục tiêu chưa?",it:"Nếu tôi không biết phải làm gì → thì đọc lại vision board và hỏi 'Bước nhỏ nhất tiếp theo là gì?'",avoid:"Đừng đặt mục tiêu mơ hồ như 'muốn hạnh phúc' — phải cụ thể, đo lường được, có thời hạn.",checks:["Viết Vision Board 1-5-10 năm","Chia thành mục tiêu quý","Visualisation 5 phút sáng nay"]}
+];
+
+const QUIZ=[
+{id:1,q:"Anh Minh vừa bị từ chối vay vốn ngân hàng. Anh nghĩ: 'Ngân hàng vô lý, kinh tế khó khăn ai cũng bị từ chối.' Theo nguyên lý 100% Trách Nhiệm, phản ứng nào đúng nhất?",o:["Đợi kinh tế khá hơn mới thử lại","Phàn nàn lên mạng xã hội","Hỏi ngân hàng lý do cụ thể, cải thiện hồ sơ, tìm nguồn vốn thay thế","Từ bỏ vì đây là dấu hiệu không phù hợp"],c:2,fb:"Đúng! Người tư duy đúng không đổ lỗi mà hỏi 'Tôi cần thay đổi gì?' và tìm giải pháp.",ex:"A, B, D đều thể hiện tư duy nạn nhân. C thể hiện Chịu trách nhiệm hoàn toàn + Hành động quyết liệt."},
+{id:2,q:"Chị Lan có niềm tin 'Tôi không giỏi nói trước đám đông'. Mỗi lần thuyết trình, chị run và quên nội dung. Theo NLP, giải pháp đúng là gì?",o:["Chọn công việc không cần thuyết trình","Thay niềm tin giới hạn bằng niềm tin mới + thực hành liên tục","Uống thuốc bình tĩnh trước khi thuyết trình","Tìm công ty ít thuyết trình hơn"],c:1,fb:"Liên kết 'thuyết trình = lo sợ' đã được cài đặt từ trước. NLP cho rằng đây là liên kết có thể thay đổi qua niềm tin mới + lặp lại.",ex:"A và D từ bỏ tiềm năng. C chỉ xử lý triệu chứng. B giải quyết gốc rễ."},
+{id:3,q:"Trước buổi thuyết trình, anh Hùng lo lắng. Theo sách, anh nên làm gì?",o:["Chấp nhận vì cảm xúc do hoàn cảnh gây ra","Thay hình ảnh nội tâm thất bại bằng hình ảnh thành công + tư thế tự tin","Uống trà gừng","Hủy thuyết trình"],c:1,fb:"Anh đang 'chiếu phim thất bại'. Thay bằng tư thế thắng và visualisation thành công — đúng nguyên lý điều khiển hình ảnh tái hiện.",ex:"Bạn kiểm soát cảm xúc qua (1) Dáng vẻ điệu bộ và (2) Hình ảnh tái hiện trong tâm trí."},
+{id:4,q:"Bạn muốn tập thể dục mỗi sáng nhưng thất bại nhiều lần. Chiến lược hiệu quả nhất theo Neo Cảm Xúc?",o:["Đặt báo thức 5h và ép bản thân","Gắn bài nhạc yêu thích vào việc tập để tạo neo cảm xúc tích cực","Tìm người tập cùng","Bắt đầu từ đầu tuần"],c:1,fb:"Đây chính xác là nguyên lý Neo Cảm Xúc. Adam Khoo dùng nhạc Rocky làm chuông báo thức — gắn kết cảm xúc phấn chấn với hành động thức dậy.",ex:"A dựa vào ý chí sẽ cạn dần. C, D là ngoại sinh. B dùng neo cảm xúc đúng như sách dạy."},
+{id:5,q:"Chị Hoa làm 5 năm không thăng chức, nói: 'Sếp không nhận ra tài năng tôi.' Theo sách, điều gì thiếu sót?",o:["Cần làm thêm giờ","Thiếu may mắn","Thiếu 100% trách nhiệm — chưa hỏi 'Tôi cần phát triển gì để xứng đáng?'","Nên tìm công ty khác ngay"],c:2,fb:"'Sếp không nhận ra' là tư duy nạn nhân. Người làm chủ cuộc sống hỏi: 'Tôi cần chứng minh giá trị thế nào?'",ex:"Khi chịu 100% trách nhiệm, bạn ở vị trí đầy quyền năng để thay đổi."},
+{id:6,q:"Anh Nam tổn thất 20% danh mục đầu tư. Nghĩ 'Mình không có khả năng.' Anh cần làm gì?",o:["Rút tiền, không đầu tư nữa","Để người khác quyết định thay","Nhìn nhận đây là bài học, phân tích nguyên nhân, không để sự kiện định nghĩa niềm tin","Tiếp tục đầu tư ngay để lấy lại"],c:2,fb:"Người lạc quan tái hiện thất bại như bài học. Rút kinh nghiệm, điều chỉnh, không để tạo niềm tin giới hạn.",ex:"Công thức: Thất bại → Phân tích → Điều chỉnh niềm tin → Thử lại tốt hơn."},
+{id:7,q:"Bạn muốn tăng thu nhập 50%. Theo Công Thức Thành Công, bước tiếp theo ngay lập tức là gì?",o:["Đọc thêm sách tài chính","Chia thành chỉ số cụ thể: cần bao nhiêu, kỹ năng gì, ai giúp — lập kế hoạch 30/60/90 ngày","Tham gia khóa học thu nhập thụ động","Hỏi bạn bè mục tiêu có thực tế không"],c:1,fb:"Khi có mục tiêu cụ thể, bạn tính ngược ra từng con số. Rồi hành động theo con số đó mỗi ngày.",ex:"A và C chuẩn bị vô hạn. D phụ thuộc người ngoài. B chính là bước thiết yếu."},
+{id:8,q:"Mỗi lần họp, anh Dũng lo khi phải phát biểu. Cách tiếp cận NAC hiệu quả nhất?",o:["Chuẩn bị bài thật kỹ","Tạo neo cảm xúc tự tin + kích hoạt trước phát biểu + visualisation thành công","Xin phát biểu cuối buổi","Ghi âm để cải thiện"],c:1,fb:"NAC dạy tạo neo cảm xúc có chủ ý: (1) Cử chỉ neo khi tự tin cao, (2) Kích hoạt trước phát biểu, (3) Visualisation.",ex:"A, C không thay đổi liên kết thần kinh. D là phản hồi, không phải can thiệp gốc. B giải quyết gốc rễ."},
+{id:9,q:"Đọc sách xong rất hứng khởi nhưng 3 ngày quay về thói quen cũ. Nguyên nhân và giải pháp?",o:["Sách không phù hợp, cần phương pháp khác","Thiếu ý chí, cần người giám sát","Chưa chuyển kiến thức thành hành động hàng ngày, chưa xây liên kết thần kinh mới đủ mạnh","Cần đọc lại sách thêm lần nữa"],c:2,fb:"Cảm hứng thoáng qua không tạo thay đổi. Thay đổi thực sự đến từ hành động lặp lại nhất quán cho đến khi liên kết mới được củng cố.",ex:"Biết mà không làm = không biết. Vòng lặp: Nhận thức → Niềm tin → Hành động → Phản hồi → Củng cố."},
+{id:10,q:"Bà Lan, 55 tuổi, muốn học tiếng Anh nhưng lo 'Già rồi học không vào.' Niềm tin này là gì?",o:["Niềm tin chính xác — nên chọn mục tiêu khác","Niềm tin giới hạn tự dựng lên. Cần tìm bằng chứng ngược, thay niềm tin mới, hành động ngay","Nên chờ có thời gian rảnh hơn","Tìm lớp đặc biệt cho người cao tuổi"],c:1,fb:"'Già rồi học không được' là niềm tin giới hạn. Não có neuroplasticity — khả năng thay đổi ở mọi tuổi.",ex:"Niềm tin giới hạn = hệ điều hành lỗi. Cần nhận ra, tìm bằng chứng phản bác, cài đặt niềm tin mới, hành động."}
+];
+
+const FC=[
+{f:"NLP là gì?",b:"Neuro-Linguistic Programming — Lập Trình Ngôn Ngữ Tư Duy. Khoa học về cách não bộ hoạt động qua ngôn ngữ và tư duy, giúp thay đổi hành vi và kết quả sống."},
+{f:"Liên Kết Thần Kinh",b:"Cách tế bào thần kinh kết nối tạo thói quen, kỹ năng, cảm xúc. Bạn có thể TẠO liên kết mới và XÓA liên kết cũ qua lặp lại có chủ ý."},
+{f:"Niềm Tin Giới Hạn",b:"Niềm tin tiêu cực như 'hệ điều hành lỗi' khóa tiềm năng. VD: 'Tôi không giỏi', 'Tôi không thể'. Thường được cài đặt từ nhỏ."},
+{f:"Niềm Tin Trao Quyền",b:"Niềm tin khai mở tiềm năng. VD: 'Tôi có thể học bất cứ gì', 'Mọi thất bại là bài học'. Xây bằng tìm bằng chứng và lặp lại."},
+{f:"Neo Cảm Xúc",b:"Kích thích liên kết với trạng thái cảm xúc nhất định. Dựa trên phản xạ có điều kiện (Pavlov). Bạn có thể TẠO CHỦ Ý neo tích cực để bật năng lượng tức thì."},
+{f:"100% Trách Nhiệm",b:"Chịu hoàn toàn trách nhiệm cho mọi kết quả. Không đổ lỗi, không than. Khi nhận trách nhiệm = có quyền lực thay đổi. Đổ lỗi = bất lực."},
+{f:"Hình Ảnh Tái Hiện",b:"Cách bạn mô phỏng sự vật trong tâm trí qua hình ảnh, âm thanh, cảm giác nội tâm. Thay đổi cách tái hiện = thay đổi cảm xúc và hành động."},
+{f:"Modeling (Mô Phỏng)",b:"Học từ người thành công: xác định chiến lược, niềm tin, hành động của họ rồi tái tạo. Không sao chép — là học quy trình bên trong."},
+{f:"Công Thức Thành Công",b:"Nền tảng: Niềm tin + Giá trị. 4 bước: (1) Mục tiêu rõ, (2) Hành động quyết liệt, (3) Nhận phản hồi, (4) Điều chỉnh linh hoạt."},
+{f:"Trạng Thái (State)",b:"Trạng thái cảm xúc + thể chất tại một thời điểm = quyết định khả năng tiếp cận nguồn lực. Trạng thái tích cực = kết quả tốt hơn."},
+{f:"Giá Trị Sống",b:"Những điều quan trọng nhất (tự do, gia đình, an toàn...). Khi hành động đồng nhất với giá trị → động lực tự nhiên và bền vững."},
+{f:"NAC",b:"Neuro-Associative Conditioning — phương pháp tái lập trình liên kết thần kinh bằng cảm giác mạnh mẽ gắn với hành vi mong muốn."},
+{f:"Độc Thoại Nội Tâm",b:"Cuộc đối thoại bên trong đầu bạn. 'Tại sao mình không được?' vs 'Làm sao để đạt được?' — hai câu hỏi dẫn đến hai thế giới khác nhau."},
+{f:"Visualisation",b:"Hình dung sống động về việc đạt mục tiêu. Não không phân biệt rõ hình dung và thực tế — đây là 'diễn tập' thần kinh học."},
+{f:"Affirmation",b:"Câu khẳng định tích cực về bản thân, lặp thường xuyên để tái lập trình niềm tin. Hiệu quả nhất khi đi kèm cảm xúc mạnh."},
+{f:"Vòng Lặp Chuyển Hóa",b:"Nhận thức → Thay đổi Niềm Tin → Hành Động → Nhận Phản Hồi → Củng Cố. Mỗi vòng tạo lớp thay đổi mới và bền vững hơn."}
+];
+
+const MISTAKES=[
+{icon:"💭",title:"Chỉ Suy Nghĩ Tích Cực Mà Không Hành Động",desc:"Nhầm giữa tư duy tích cực và hành động tích cực. Cảm thấy 'đã thay đổi' sau khi đọc sách nhưng tiếp tục thói quen cũ.",ex:"Đọc xong sách cảm thấy hứng khởi nhưng không thay đổi gì trong 24 giờ tiếp theo.",fix:"Kết mỗi nguyên lý với ít nhất 1 hành động cụ thể. Hỏi: 'Tôi sẽ làm gì KHÁC ĐI trong 24h tới?'"},
+{icon:"🎯",title:"Mục Tiêu Mơ Hồ, Không Số Đo",desc:"Đặt mục tiêu kiểu 'muốn thành công hơn' — quá mơ hồ để não thực thi. Nghiên cứu Yale cho thấy chỉ 3% viết mục tiêu cụ thể đạt thu nhập gấp 3 lần 97% còn lại.",ex:"'Tôi muốn khỏe hơn' thay vì 'Tôi sẽ chạy 5km trong 30 phút vào cuối tháng 3'.",fix:"Mục tiêu phải cụ thể, đo lường được, có thời hạn. Não cần 'địa chỉ GPS' rõ ràng."},
+{icon:"🔄",title:"Từ Bỏ Khi Gặp Thử Thách Đầu Tiên",desc:"Kỳ vọng thay đổi ngay tức thì. Gặp khó khăn → kết luận 'phương pháp không hiệu quả'.",ex:"Tập 3 ngày không thấy kết quả thì bỏ. Học kỹ năng mới 1 tuần thấy khó rồi nói 'không có tố chất'.",fix:"Stallone bị từ chối 1.500 lần. Thay đổi thần kinh cần 21-66 ngày lặp lại. Thử thách = đúng hướng."},
+{icon:"👉",title:"Đổ Lỗi Và Chờ Hoàn Cảnh Thay Đổi",desc:"Tư duy nạn nhân: 'Khi nào kinh tế khá hơn...', 'Khi nào sếp hiểu mình...'. Chờ điều kiện hoàn hảo = không bao giờ hành động.",ex:"Chờ thăng chức mới học thêm. Chờ có tiền mới đầu tư bản thân.",fix:"Chịu 100% trách nhiệm. Hỏi: 'Với những gì đang có, tôi có thể làm gì NGAY BÂY GIỜ?'"},
+{icon:"🤯",title:"Quá Tải Thông Tin — Học Không Tiêu Hóa",desc:"Đọc nhiều sách, nghe nhiều podcast, dự nhiều khóa mà không áp dụng điều gì sâu sắc.",ex:"Đọc 50 cuốn phát triển bản thân trong năm nhưng hành vi không thay đổi.",fix:"Đọc ít hơn, áp dụng nhiều hơn. 1 cuốn thực hành sâu tạo kết quả hơn 100 cuốn đọc qua."},
+{icon:"😤",title:"Kỳ Vọng Thay Đổi Nhanh Phi Thực Tế",desc:"Muốn thay đổi sau 1 tuần, 1 ngày seminar. Bỏ qua thực tế: thay đổi liên kết thần kinh cần thời gian.",ex:"Affirmation 3 ngày không thấy 'phép màu' → kết luận 'phương pháp vô ích'.",fix:"Kỳ vọng thực tế: thay đổi hành vi cần 21-66 ngày. Liên kết mới cần lặp lại đủ mạnh và đủ lâu."},
+{icon:"🎭",title:"Thay Đổi Bên Ngoài Mà Không Thay Niềm Tin",desc:"Học kỹ thuật, chiến lược mà không xử lý niềm tin giới hạn gốc rễ. Hành vi mới không có 'phần mềm' hỗ trợ.",ex:"Học bán hàng xuất sắc nhưng giữ niềm tin 'Bán hàng = ép buộc người khác' → tự phá hoại.",fix:"Trước khi học kỹ thuật mới: 'Tôi có niềm tin gì về điều này? Nó hỗ trợ hay cản trở?' Thay niềm tin trước."},
+{icon:"🏝️",title:"Không Có Hệ Thống — Dựa Vào Ý Chí",desc:"Nghĩ chỉ cần 'muốn đủ mạnh' là đủ. Ý chí là nguồn lực có hạn — hệ thống và môi trường mới bền vững.",ex:"Cố bỏ thức khuya bằng ý chí nhưng không thay đổi môi trường, không có thói quen thay thế.",fix:"Thiết kế môi trường ủng hộ hành vi mới. Xây chuỗi thói quen. Dùng neo cảm xúc thay vì ý chí."},
+{icon:"🔇",title:"Không Học Từ Phản Hồi",desc:"Sau thất bại, bỏ cuộc hoặc đổ lỗi thay vì phân tích và điều chỉnh. Quên bước 4-5 của Công Thức Thành Công.",ex:"Thuyết trình không tốt → 'Mình không có tài' thay vì 'Cần cải thiện điểm gì cụ thể?'",fix:"Sau mỗi thất bại: 'Học được gì? Làm khác thế nào lần sau?' Thất bại = dữ liệu, không phải phán quyết."},
+{icon:"👥",title:"Không Kiểm Soát Môi Trường Xã Hội",desc:"Bị kéo xuống bởi người có tư duy tiêu cực, than vãn, không tin vào thay đổi.",ex:"Cố thay đổi tư duy nhưng dành 8 giờ/ngày với nhóm bạn chỉ nói tiêu cực.",fix:"Chủ động tìm người có tư duy tích cực. Môi trường xã hội định hình tiêu chuẩn của bạn."},
+{icon:"💤",title:"Thiếu Kỷ Luật Cơ Thể",desc:"Sách nhấn mạnh: dáng vẻ điệu bộ ảnh hưởng trực tiếp đến cảm xúc. Bỏ bê ngủ, vận động, dinh dưỡng = suy yếu khả năng thay đổi.",ex:"Đọc sách phát triển bản thân lúc 2h sáng khi kiệt sức — não không ở trạng thái tối ưu.",fix:"Đầu tư giấc ngủ, thể dục, dinh dưỡng. Cơ thể khỏe = não tốt = khả năng thay đổi cao."},
+{icon:"🔮",title:"Không Có Vision Rõ Ràng",desc:"Không có hình ảnh rõ ràng về tương lai → thiếu động lực, không biết hướng đi. Như lái xe không có đích.",ex:"Biết 'muốn thành công' nhưng không mô tả được cuộc sống 5 năm tới như thế nào.",fix:"Tạo Vision Board chi tiết: Ở đâu? Làm gì? Với ai? Thu nhập? Cảm thấy thế nào? Não cần 'bản đồ đích'."}
+];
+
+const JPROMPTS=[
+{tag:"Niềm Tin",t:"Niềm tin nào đang giới hạn tôi nhất? Nó đến từ đâu và tôi muốn thay bằng gì?"},
+{tag:"Trách Nhiệm",t:"Tôi đang đổ lỗi cho ai/gì? Nếu chịu 100% trách nhiệm, tôi sẽ làm gì khác?"},
+{tag:"Mục Tiêu",t:"Mục tiêu cụ thể nhất 90 ngày tới? Bước đầu tiên thực hiện ngay ngày mai?"},
+{tag:"Cảm Xúc",t:"Cảm xúc nào đang cản trở tôi nhất? Tôi đang tái hiện tình huống trong tâm trí thế nào?"},
+{tag:"Giá Trị",t:"5 điều quan trọng nhất trong cuộc sống tôi? Cuộc sống hiện tại có phản ánh chúng?"},
+{tag:"Tầm Nhìn",t:"Cuộc sống lý tưởng 5 năm tới? Tôi cảm thấy gì khi hình dung?"},
+{tag:"Phản Tư",t:"Điều quan trọng nhất tôi học tuần này? Áp dụng thế nào tuần tới?"},
+{tag:"Tiến Bộ",t:"So với 1 năm trước, tôi tiến bộ thế nào? Tự hào nhất về điều gì?"}
+];
+
+/* ============ STATE ============ */
+let S={cp:[],ac:{},qa:{},qs:null,fs:{},fc:0,je:[],theme:'light',act:[]};
+const SK='mindmaster_v2';
+
+/* ============ STORAGE ============ */
+const Store={
+  save(){try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}},
+  load(){try{const d=localStorage.getItem(SK);if(d)Object.assign(S,JSON.parse(d))}catch(e){}}
+};
+
+function exportData(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='mindmaster_backup_'+new Date().toISOString().slice(0,10)+'.json';a.click();
+}
+function importData(){document.getElementById('importFile').click()}
+document.getElementById('importFile').addEventListener('change',function(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=function(ev){
+    try{const d=JSON.parse(ev.target.result);Object.assign(S,d);Store.save();location.reload()}
+    catch(err){alert('File không hợp lệ!')}
+  };r.readAsText(f);e.target.value='';
+});
+function resetData(){
+  if(!confirm('Xóa toàn bộ tiến trình và bắt đầu lại?'))return;
+  localStorage.removeItem(SK);location.reload();
+}
+
+/* ============ UTILS ============ */
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function fmtDate(ts){return new Date(ts).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+function addAct(t){S.act.unshift({t,ts:Date.now()});if(S.act.length>20)S.act.pop()}
+
+/* ============ NAV ============ */
+function go(id){
+  document.querySelectorAll('.page').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const sec=document.getElementById('s-'+id);if(sec)sec.classList.add('active');
+  const nav=document.querySelector(`.nav-item[data-s="${id}"]`);if(nav)nav.classList.add('active');
+  if(id==='dashboard')renderDash();
+  if(innerWidth<=900)document.getElementById('sidebar').classList.remove('open');
+  scrollTo(0,0);
+}
+document.querySelectorAll('.nav-item').forEach(el=>el.addEventListener('click',()=>go(el.dataset.s)));
+document.getElementById('hamBtn').addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('open'));
+
+/* ============ THEME ============ */
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'');
+  const sw=document.getElementById('togSw'),lbl=document.getElementById('themeLbl');
+  if(t==='dark'){sw.classList.add('on');lbl.textContent='Chế Độ Tối'}else{sw.classList.remove('on');lbl.textContent='Chế Độ Sáng'}
+}
+document.getElementById('themeBtn').addEventListener('click',()=>{S.theme=S.theme==='dark'?'light':'dark';applyTheme(S.theme);Store.save()});
+
+/* ============ RENDER: HOME ============ */
+function renderHome(){
+  const navData=[
+    {s:'principles',icon:'💡',bg:'rgba(30,95,160,.1)',t:'12 Nguyên Lý',d:'Niềm tin · Trách nhiệm · Cảm xúc · Mục tiêu'},
+    {s:'actions',icon:'⚡',bg:'rgba(232,113,26,.1)',t:'Hành Động',d:'Bài tập · If-Then · Thói quen · Checklist'},
+    {s:'quiz',icon:'🎯',bg:'rgba(34,197,94,.1)',t:'Quiz Tình Huống',d:'10 câu · Phản hồi tức thì'},
+    {s:'flashcards',icon:'📇',bg:'rgba(240,180,41,.1)',t:'Flashcards',d:'16 thẻ · Ôn tập lặp lại'},
+    {s:'mistakes',icon:'⚠️',bg:'rgba(239,68,68,.1)',t:'Sai Lầm Phổ Biến',d:'12 bẫy tư duy'},
+    {s:'journal',icon:'📓',bg:'rgba(139,92,246,.1)',t:'Nhật Ký',d:'Ghi chép · Phản tư'},
+    {s:'dashboard',icon:'📊',bg:'rgba(13,27,42,.08)',t:'Tiến Trình',d:'Dashboard · Score'}
+  ];
+  document.getElementById('quickNav').innerHTML=navData.map(n=>`<div class="qnav-c" onclick="go('${n.s}')"><div class="qnc-icon" style="background:${n.bg}">${n.icon}</div><div class="qnc-t">${n.t}</div><div class="qnc-d">${n.d}</div></div>`).join('');
+}
+
+/* ============ RENDER: PRINCIPLES ============ */
+function renderP(){
+  document.getElementById('pGrid').innerHTML=PRINCIPLES.map(p=>{
+    const done=S.cp.includes(p.id);
+    return `<div class="p-card"><div class="p-hdr"><div class="p-num">${p.id}</div><div><div class="p-theme">${esc(p.theme)}</div><div class="p-name">${esc(p.title)}</div></div></div>
+    <div class="p-body"><p class="p-summary">${esc(p.summary.slice(0,130))}…</p>
+    <div class="chain">${p.chain.map((c,i)=>`<span class="chain-i">${esc(c)}</span>${i<p.chain.length-1?'<span class="chain-a">→</span>':''}`).join('')}</div>
+    <div class="p-actions"><button class="btn btn-o btn-sm" onclick="openModal(${p.id})">📖 Đọc Thêm</button>
+    <button class="done-btn ${done?'done':''}" onclick="toggleP(${p.id},event)">${done?'✓ Hoàn Thành':'○ Đánh Dấu'}</button></div></div></div>`
+  }).join('');
+}
+function toggleP(id,e){e.stopPropagation();const i=S.cp.indexOf(id);if(i===-1){S.cp.push(id);addAct(`✅ Hoàn thành Nguyên Lý #${id}`)}else S.cp.splice(i,1);Store.save();renderP();updProg()}
+function openModal(id){
+  const p=PRINCIPLES.find(x=>x.id===id);if(!p)return;
+  document.getElementById('mHdrC').innerHTML=`<div class="p-theme" style="color:var(--gold);margin-bottom:6px">#${p.id} · ${esc(p.theme)}</div><div style="font-size:1.15rem;font-weight:700">${esc(p.title)}</div>`;
+  document.getElementById('mBody').innerHTML=`
+    <div class="m-sec"><div class="m-label">📌 Tóm Tắt</div><p>${esc(p.summary)}</p></div>
+    <div class="m-sec"><div class="m-label">🔗 Chuỗi Chuyển Hóa</div><div class="chain" style="flex-wrap:wrap">${p.chain.map((c,i)=>`<span class="chain-i">${esc(c)}</span>${i<p.chain.length-1?'<span class="chain-a">→</span>':''}`).join('')}</div></div>
+    <div class="m-sec"><div class="m-label">💼 Ví Dụ Thực Tế</div><p>${esc(p.example)}</p></div>
+    <div class="m-sec"><div class="m-label">🪞 Câu Hỏi Phản Tư</div><div class="ref-q">${esc(p.reflection)}</div></div>
+    <div class="m-sec"><div class="m-label">💫 Thông Điệp</div><div class="p-quote">"${esc(p.inspiration)}"</div></div>`;
+  document.getElementById('pModal').classList.add('open');
+}
+document.getElementById('mClose').addEventListener('click',()=>document.getElementById('pModal').classList.remove('open'));
+document.getElementById('pModal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open')});
+
+/* ============ RENDER: ACTIONS ============ */
+function renderA(){
+  if(!S.ac)S.ac={};
+  document.getElementById('aCont').innerHTML=ACTIONS.map(a=>{
+    const ch=S.ac[a.id]||{};const done=Object.keys(ch).filter(k=>ch[k]).length;
+    return `<div class="a-card"><div class="a-hdr" onclick="this.nextElementSibling.classList.toggle('open')">
+    <div class="a-num">${a.id}</div><div style="flex:1"><div style="font-size:.68rem;color:var(--orange);font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px">Nguyên Lý ${a.id}</div>
+    <div style="font-weight:700;font-size:.92rem;color:var(--text-dark)">${esc(a.pt)}</div></div>
+    <div class="badge badge-${done===a.checks.length?'g':'b'}">${done}/${a.checks.length} ✓</div></div>
+    <div class="a-body"><div class="a-row"><div class="a-row-label">⚡ Hành Động Nhanh</div>
+    <ul class="a-list">${a.qa.map(q=>`<li><span style="color:var(--blue);font-size:.87rem;margin-top:2px">▶</span><span>${esc(q)}</span></li>`).join('')}</ul></div>
+    <div class="a-row"><div class="a-row-label">🧠 Bài Tập NAC</div><div class="ifthen">${esc(a.nac)}</div></div>
+    <div class="a-row"><div class="a-row-label">📅 Thói Quen Dài Hạn</div><div style="font-size:.9rem;color:var(--text-mid);padding:8px 0">${esc(a.habit)}</div></div>
+    <div class="a-row"><div class="a-row-label">🔀 Quy Tắc If–Then</div><div class="ifthen">${esc(a.it)}</div></div>
+    <div class="a-row"><div class="a-row-label">🚫 Điều Nên Tránh</div><div class="avoid-box">${esc(a.avoid)}</div></div>
+    <div class="a-row"><div class="a-row-label">☑️ Checklist Hành Động</div>
+    <ul class="a-list">${a.checks.map((c,ci)=>`<li><div class="a-check ${ch[ci]?'checked':''}" onclick="togCheck(${a.id},${ci})">${ch[ci]?'✓':''}</div><span>${esc(c)}</span></li>`).join('')}</ul></div>
+    </div></div>`
+  }).join('');
+}
+function togCheck(aid,ci){
+  if(!S.ac[aid])S.ac[aid]={};S.ac[aid][ci]=!S.ac[aid][ci];
+  if(S.ac[aid][ci])addAct(`☑️ Checklist: ${ACTIONS.find(a=>a.id===aid).checks[ci].slice(0,30)}`);
+  Store.save();renderA();updProg();
+}
+
+/* ============ RENDER: QUIZ ============ */
+let qIdx=0;
+function renderQ(){
+  const c=document.getElementById('quizC');
+  if(S.qs!==null&&Object.keys(S.qa).length===QUIZ.length){renderQResult();return}
+  if(!QUIZ[qIdx]){renderQResult();return}
+  const q=QUIZ[qIdx];const ans=S.qa[q.id];const answered=ans!==undefined;
+  const pct=((qIdx)/QUIZ.length*100);
+  c.innerHTML=`<div class="quiz-prog"><span class="quiz-prog-t">Câu ${qIdx+1}/${QUIZ.length}</span><div class="quiz-prog-bar"><div class="quiz-prog-fill" style="width:${pct}%"></div></div></div>
+  <div class="q-card"><div class="q-num">Tình Huống #${q.id}</div><div class="q-text">${esc(q.q)}</div>
+  <div class="q-opts">${q.o.map((o,i)=>{
+    let cls='q-opt';if(answered){cls+=' dis';if(i===q.c)cls+=' ok';if(ans===i&&i!==q.c)cls+=' no';if(ans===i&&i===q.c)cls+=' ok'}
+    return `<div class="${cls}" onclick="ansQ(${q.id},${i})"><div class="opt-l">${'ABCD'[i]}</div><span>${esc(o)}</span></div>`
+  }).join('')}</div>
+  ${answered?`<div class="fb-box ${ans===q.c?'fb-ok':'fb-no'}">${ans===q.c?'✅ ':'❌ '}${esc(q.fb)}<br><br><strong>Giải thích:</strong> ${esc(q.ex)}</div>
+  <div style="margin-top:16px;text-align:right"><button class="btn btn-p btn-sm" onclick="nextQ()">Câu Tiếp →</button></div>`:''}</div>`;
+}
+function ansQ(qid,i){
+  if(S.qa[qid]!==undefined)return;S.qa[qid]=i;
+  const q=QUIZ.find(x=>x.id===qid);if(i===q.c)addAct(`🎯 Quiz #${qid} — Đúng!`);
+  Store.save();renderQ();
+}
+function nextQ(){
+  qIdx++;if(qIdx>=QUIZ.length){
+    let score=0;QUIZ.forEach(q=>{if(S.qa[q.id]===q.c)score++});S.qs=score;Store.save();updProg();
+  }renderQ();
+}
+function renderQResult(){
+  const c=document.getElementById('quizC');const score=S.qs||0;
+  let lvl='Mới Bắt Đầu 🌱',badge='🌱';
+  if(score>=9){lvl='Bậc Thầy NLP 🏆';badge='🏆'}else if(score>=7){lvl='Xuất Sắc 🔥';badge='🔥'}else if(score>=5){lvl='Khá Tốt ⚡';badge='⚡'}else if(score>=3){lvl='Đang Học 🧩';badge='🧩'}
+  c.innerHTML=`<div class="quiz-res"><div class="res-badge">${badge}</div><div class="res-score">${score}/${QUIZ.length}</div>
+  <div class="res-label">${lvl}</div><div class="res-msg">${score>=7?'Bạn nắm vững các nguyên lý NLP từ sách!':'Hãy ôn lại các nguyên lý và thử lại — mỗi lần là một cơ hội học hỏi.'}</div>
+  <button class="btn btn-g" onclick="resetQuiz()">🔄 Làm Lại</button></div>`;
+}
+function resetQuiz(){S.qa={};S.qs=null;qIdx=0;Store.save();renderQ();updProg()}
+
+/* ============ RENDER: FLASHCARDS ============ */
+function renderFC(){
+  const ci=S.fc||0;const fc=FC[ci];if(!fc)return;
+  const st=S.fs[ci]||'';const kn=Object.values(S.fs).filter(v=>v==='known').length;
+  document.getElementById('fcArea').innerHTML=`
+  <div class="fc-counter">Thẻ ${ci+1}/${FC.length} · Đã hiểu: ${kn}/${FC.length}</div>
+  <div class="fc-wrap" onclick="document.querySelector('.fc').classList.toggle('flipped')">
+    <div class="fc ${st==='flipped'?'':''}"><div class="fc-face fc-front"><div class="fc-f-label">Nguyên Lý NLP</div><div class="fc-f-text">${esc(fc.f)}</div><div class="fc-hint">Nhấp để lật thẻ</div></div>
+    <div class="fc-face fc-back"><div class="fc-b-label">Giải Thích & Áp Dụng</div><div class="fc-b-text">${esc(fc.b)}</div></div></div></div>
+  <div class="fc-ctrls">
+    <button class="fc-btn fc-btn-s" onclick="fcNav(-1)">← Trước</button>
+    <button class="fc-btn fc-btn-k" onclick="fcMark('known')">✓ Đã Hiểu</button>
+    <button class="fc-btn fc-btn-r" onclick="fcMark('review')">↻ Cần Ôn</button>
+    <button class="fc-btn fc-btn-s" onclick="fcNav(1)">Sau →</button>
+  </div>
+  <div class="fc-dots">${FC.map((_,i)=>`<div class="fc-dot ${S.fs[i]==='known'?'known':S.fs[i]==='review'?'review':''} ${i===ci?'current':''}"></div>`).join('')}</div>
+  <div style="text-align:center;margin-top:16px"><button class="btn btn-o btn-sm" onclick="resetFC()">🔄 Reset</button></div>`;
+}
+function fcNav(d){S.fc=((S.fc||0)+d+FC.length)%FC.length;Store.save();renderFC()}
+function fcMark(st){S.fs[S.fc||0]=st;Store.save();updProg();if(st==='known')addAct(`📇 Flashcard "${FC[S.fc||0].f.slice(0,25)}…" — Đã Hiểu`);fcNav(1)}
+function resetFC(){S.fs={};S.fc=0;Store.save();renderFC()}
+
+/* ============ RENDER: MISTAKES ============ */
+function renderM(){
+  document.getElementById('misGrid').innerHTML=MISTAKES.map((m,i)=>`
+  <div class="mis-card"><div class="mis-hdr"><div class="mis-icon">${m.icon}</div><div><div class="mis-tag">Sai lầm #${i+1}</div><div style="font-size:.95rem;font-weight:700;color:var(--text-dark)">${esc(m.title)}</div></div></div>
+  <div class="mis-body">
+    <div class="mis-sec"><div class="mis-sec-l desc">🔴 Mô Tả</div><div class="mis-sec-t">${esc(m.desc)}</div></div>
+    <div class="mis-sec"><div class="mis-sec-l" style="color:var(--warn)">📋 Ví Dụ</div><div class="mis-sec-t" style="font-style:italic">${esc(m.ex)}</div></div>
+    <div class="mis-sec"><div class="mis-sec-l fix">✅ Khắc Phục</div><div class="mis-sec-t">${esc(m.fix)}</div></div>
+  </div></div>`).join('');
+}
+
+/* ============ RENDER: JOURNAL ============ */
+let selPrompt=null;
+function renderJP(){
+  document.getElementById('jPrompts').innerHTML=JPROMPTS.map((p,i)=>`<div class="j-chip ${selPrompt===i?'active':''}" onclick="selP(${i})">${esc(p.tag)}</div>`).join('');
+}
+function selP(i){selPrompt=i;document.getElementById('jPromptShow').textContent='💡 '+JPROMPTS[i].t;renderJP()}
+function renderJE(){
+  const el=document.getElementById('jEntries'),lb=document.getElementById('jLabel');
+  lb.textContent=`${S.je.length} ghi chép`;
+  if(!S.je.length){el.innerHTML=`<div class="empty"><div class="empty-icon">📓</div>Chưa có ghi chép.</div>`;return}
+  el.innerHTML=S.je.map((e,i)=>`<div class="j-entry"><div class="j-meta"><span class="j-date">${fmtDate(e.ts)}</span>${e.tag?`<span class="badge badge-b">${esc(e.tag)}</span>`:''}<button class="j-del" onclick="delJ(${i})">🗑</button></div>
+  <div class="j-etitle">${esc(e.title||'Không tiêu đề')}</div><div class="j-preview">${esc(e.text.slice(0,180))}${e.text.length>180?'…':''}</div></div>`).join('');
+}
+document.getElementById('jSave').addEventListener('click',()=>{
+  const t=document.getElementById('jTitle').value.trim(),txt=document.getElementById('jText').value.trim();
+  if(!txt){alert('Vui lòng nhập nội dung!');return}
+  S.je.unshift({title:t||'Ghi chép '+new Date().toLocaleDateString('vi-VN'),text:txt,tag:selPrompt!==null?JPROMPTS[selPrompt].tag:null,ts:Date.now()});
+  addAct(`📓 Ghi chép: "${(t||'Ghi chép').slice(0,25)}"`);Store.save();
+  document.getElementById('jTitle').value='';document.getElementById('jText').value='';document.getElementById('jPromptShow').textContent='';selPrompt=null;
+  renderJE();renderJP();updProg();
+});
+document.getElementById('jClear').addEventListener('click',()=>{document.getElementById('jTitle').value='';document.getElementById('jText').value='';document.getElementById('jPromptShow').textContent='';selPrompt=null;renderJP()});
+function delJ(i){if(!confirm('Xóa ghi chép này?'))return;S.je.splice(i,1);Store.save();renderJE();updProg()}
+
+/* ============ RENDER: DASHBOARD ============ */
+function calcScore(){
+  let sc=0;sc+=Math.round((S.cp.length/12)*40);
+  let tc=0,dc=0;ACTIONS.forEach(a=>{tc+=a.checks.length;if(S.ac[a.id])dc+=Object.values(S.ac[a.id]).filter(Boolean).length});
+  sc+=Math.round((dc/(tc||1))*25);
+  if(S.qs!==null)sc+=Math.round((S.qs/QUIZ.length)*20);
+  sc+=Math.round((Object.values(S.fs).filter(v=>v==='known').length/FC.length)*15);
+  return Math.min(100,sc);
+}
+function renderDash(){
+  const sc=calcScore(),pd=S.cp.length;
+  let tc=0,dc=0;ACTIONS.forEach(a=>{tc+=a.checks.length;if(S.ac[a.id])dc+=Object.values(S.ac[a.id]).filter(Boolean).length});
+  const cp=Math.round((dc/(tc||1))*100),kn=Object.values(S.fs).filter(v=>v==='known').length;
+  let lv='Mới Bắt Đầu 🌱';if(sc>=80)lv='Bậc Thầy 🏆';else if(sc>=60)lv='Chuyển Hóa 🔥';else if(sc>=40)lv='Tiến Bộ ⚡';else if(sc>=20)lv='Khám Phá 🧩';
+  document.getElementById('mScore').textContent=sc;document.getElementById('mLevel').textContent=lv;
+  document.getElementById('dP').textContent=`${pd}/12`;document.getElementById('dPB').style.width=`${(pd/12)*100}%`;
+  document.getElementById('dC').textContent=`${cp}%`;document.getElementById('dCB').style.width=`${cp}%`;
+  document.getElementById('dQ').textContent=S.qs!==null?`${S.qs}/${QUIZ.length}`:'Chưa làm';
+  document.getElementById('dQB').style.width=S.qs!==null?`${(S.qs/QUIZ.length)*100}%`:'0%';
+  document.getElementById('dF').textContent=`${kn}/${FC.length}`;document.getElementById('dFB').style.width=`${(kn/FC.length)*100}%`;
+  document.getElementById('statsG').innerHTML=[
+    {i:'💡',v:pd,l:'Nguyên Lý'},{i:'⚡',v:dc,l:'Hành Động'},{i:'🎯',v:S.qs!==null?S.qs:'–',l:'Điểm Quiz'},
+    {i:'📇',v:kn,l:'Flashcards'},{i:'📓',v:S.je.length,l:'Ghi Chép'},{i:'📊',v:sc+'%',l:'Score'}
+  ].map(s=>`<div class="stat-c"><div class="stat-icon">${s.i}</div><div class="stat-val">${s.v}</div><div class="stat-lbl">${s.l}</div></div>`).join('');
+  const ad=document.getElementById('recAct');
+  if(!S.act.length){ad.innerHTML=`<div class="empty" style="padding:20px"><div class="empty-icon">🌱</div>Bắt đầu học để xem hoạt động.</div>`;return}
+  ad.innerHTML=S.act.slice(0,10).map(a=>`<div class="act-item"><div class="act-dot" style="background:var(--blue)"></div><span>${esc(a.t)}</span><span class="act-time">${fmtDate(a.ts)}</span></div>`).join('');
+}
+
+/* ============ PROGRESS ============ */
+function updProg(){const sc=calcScore();document.getElementById('oPct').textContent=sc+'%';document.getElementById('oBar').style.width=sc+'%'}
+
+/* ============ INIT ============ */
+function init(){
+  Store.load();applyTheme(S.theme);renderHome();renderP();renderA();renderQ();renderFC();renderM();renderJP();renderJE();updProg();
+}
+init();
+</script>
+</body>
+</html>
